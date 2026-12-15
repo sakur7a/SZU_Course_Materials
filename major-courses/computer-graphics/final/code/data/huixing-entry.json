@@ -1,0 +1,16 @@
+{
+  "evidence": "huixing-entry-sources.md",
+  "frame": {"center_xz": [-14.88, -345.24], "rotation_y_degrees": 180},
+  "building_center_xz": [-12.3, -300.3],
+  "road_probe_z": 29.65,
+  "road_clearance_m": 0.035,
+  "stair_half_width_m": 4.0,
+  "curb_opening_half_width_m": 1.15,
+  "taper_local_z": [22.2, 26.0],
+  "flight_end_local_z": -8.6,
+  "landing_end_local_z": -13.80,
+  "landing_y_from_building_base": -0.22,
+  "max_riser_m": 0.17,
+  "deck_thickness_m": 0.26,
+  "paving_offset_m": 0.084
+}

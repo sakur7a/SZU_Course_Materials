@@ -178,6 +178,11 @@ def main():
             if f.endswith('.md'):
                 shutil.copy2(os.path.join('pages', f), os.path.join('docs', f))
 
+    # 仅发布全景展示所需文件，原生工程和资源包留在仓库中。
+    demo = 'major-courses/computer-graphics/final/demo'
+    if os.path.isfile(os.path.join(demo, 'index.html')):
+        shutil.copytree(demo, 'docs/computer-graphics/final')
+
     # 收集 nav 结构
     nav_items = []
     nav_items.append({'首页': 'index.md'})

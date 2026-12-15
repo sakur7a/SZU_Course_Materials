@@ -1,0 +1,4 @@
+code/assets/*
+!code/assets/CREDITS.txt
+build/
+code/data/south-user-corrections.json
