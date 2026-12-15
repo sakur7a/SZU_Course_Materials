@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141718">
+<title>粤海漫游 · 深圳大学</title>
+<link rel="stylesheet" href="style.css">
+<main>
+ <img id="still" alt="" src="views/129-0-0.webp">
+ <canvas tabindex="0" aria-label="校园全景，可拖动或用方向键环视，滚轮缩放"></canvas>
+ <div class="shade"></div>
+ <header>
+  <div class="brand"><svg viewBox="0 0 54 54" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="27" cy="27" r="21"/><ellipse cx="27" cy="27" rx="10" ry="25" transform="rotate(34 27 27)"/><ellipse cx="27" cy="27" rx="26" ry="8" transform="rotate(-16 27 27)"/><path d="M11 7l32 40"/></svg><div>粤海漫游<small>SHENZHEN UNIVERSITY</small></div></div>
+  <div class="switch"><button id="day" aria-pressed="true">夕照</button><button id="night" aria-pressed="false">夜景</button></div>
+  <a href="https://github.com/sakur7a/SZU_Course_Materials/tree/main/major-courses/computer-graphics/final" target="_blank" rel="noopener">GitHub ↗</a>
+ </header>
+ <div id="tools">
+  <button id="reset" title="复位视角" aria-label="复位视角"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor"/><path d="M20 5 26 25 20 21 14 25Z" fill="#ffd69b"/><path d="M20 35 25 27 20 23 15 27Z" fill="white"/></svg></button>
+  <button id="plus" aria-label="放大">＋</button><button id="minus" aria-label="缩小">−</button>
+  <button id="full" title="全屏" aria-label="切换全屏"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+ </div>
+ <section>
+  <div class="intro"><div><div class="index"><span id="number">01</span> / 05　 ·　深圳大学粤海校区</div><h1 aria-live="polite">天人广场</h1></div>
+   <button id="film">▶　南区短片 <small>00:18</small></button>
+  </div>
+  <div class="bar"><nav aria-label="切换地点"></nav><span id="tip" role="status">正在载入全景…</span></div>
+  <footer><span>OpenGL 实机全景　·　教学模型</span><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></footer>
+ </section>
+ <dialog><button id="close" aria-label="关闭短片">关闭 ×</button><video src="tour.mp4" controls playsinline preload="none"></video></dialog>
+</main>
+<script src="viewer.js"></script>
+</html>

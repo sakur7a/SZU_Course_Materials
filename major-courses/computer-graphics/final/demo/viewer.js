@@ -85,7 +85,7 @@ async function show(i,n,resetView=true){
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img)
   })
   canvas.hidden=false;ready=true;draw()
-  $('#tip').textContent='360°　拖动环视 · 滚轮或双指缩放'
+  $('#tip').textContent=window===window.top?'360°　拖动环视 · 滚轮或双指缩放':'360°　左右拖动环视 · 点击加减缩放'
  }catch(e){
   if(token!==request)return
   canvas.hidden=true;$('#tip').textContent='当前为静态画面，点击地点重试'
@@ -100,7 +100,9 @@ $('#day').onclick=()=>show(scene,0,false);$('#night').onclick=()=>show(scene,1,f
 $('#reset').onclick=reset
 function scale(d){fov=clamp(fov*d,16,92);draw()}
 $('#plus').onclick=()=>scale(.8);$('#minus').onclick=()=>scale(1.25)
-canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(e.deltaY*.001))}
+const embedded=window!==window.top
+if(embedded)canvas.style.touchAction='pan-y'
+canvas.onwheel=e=>{if(embedded&&!e.ctrlKey)return;e.preventDefault();scale(Math.exp(e.deltaY*.001))}
 const fingers=new Map()
 function span(){const [a,b]=fingers.values();return Math.hypot(a.x-b.x,a.y-b.y)}
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);fingers.set(e.pointerId,e)}

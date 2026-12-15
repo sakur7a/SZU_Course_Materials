@@ -1,0 +1,96 @@
+*{box-sizing:border-box}
+:root{--paper:#fcfbf7;--ink:#202923;--rust:#994827;--rule:#d9d8cc;--muted:#58615c;--serif:"Source Han Serif SC","Songti SC",SimSun,serif}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.9 "PingFang SC","Microsoft YaHei UI",sans-serif}
+header,footer,.wordmark,nav,.heading,figcaption,.transport,.ticks{display:flex;align-items:center}
+a{color:inherit;text-decoration:none}a:hover{color:var(--rust);text-decoration:underline;text-underline-offset:5px}
+header,footer{max-width:1220px;width:92%;margin:auto;justify-content:space-between;font-size:14px}
+header{height:74px;border-bottom:1px solid var(--rule)}
+.wordmark{gap:12px;font:600 16px var(--serif);letter-spacing:.08em}
+.wordmark svg,i,.repo,.eyebrow,figcaption b,.heading small,.note a,figcaption a{color:var(--rust)}
+i{font:italic 18px Georgia;padding:0 5px}
+nav{gap:34px;margin-left:auto;margin-right:48px}
+.repo{font:600 16px Georgia}
+main{width:min(92%,1060px);margin:auto}
+.mast{text-align:center;padding:44px 0 35px}
+.eyebrow{font:12px Georgia;letter-spacing:.2em}
+h1,h2,h3,p,figure{margin:0}
+h1{font:600 clamp(50px,5vw,78px)/1.4 var(--serif);letter-spacing:.15em;padding-left:.15em;margin:6px 0}
+.mast p{font:400 clamp(18px,1.72vw,25px)/1.6 var(--serif);letter-spacing:.1em}
+.split,.frame{aspect-ratio:8/5;position:relative;overflow:hidden;background:#e7e6db;isolation:isolate;--pos:50%}
+.split img,.frame img,.split input{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero .split{aspect-ratio:2.04}
+.split img{pointer-events:none;user-select:none}
+.before{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+.tag,output{position:absolute;top:16px;color:white;background:#121715b8;font-size:13px;letter-spacing:.07em;line-height:1.5;padding:6px 12px;pointer-events:none;border-radius:2px}
+.left{left:16px}.right,output{right:16px}
+.rule{position:absolute;left:var(--pos);top:0;bottom:0;width:2px;transform:translateX(-50%);background:white;box-shadow:0 0 5px #1118}
+.rule svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);filter:drop-shadow(0 1px 4px #0006)}
+.split input{margin:0;opacity:0;touch-action:pan-y;cursor:ew-resize;z-index:2}
+.split:has(:focus-visible){outline:3px solid var(--rust);outline-offset:3px}
+figcaption{font-size:14px;gap:13px;line-height:1.65;margin-top:12px}
+figcaption span,figcaption a{margin-left:auto;font-size:13px}
+figcaption span{color:var(--muted)}
+figcaption b{white-space:nowrap;font-weight:600}
+.summary,.note{margin:56px auto 0;max-width:825px}
+.summary{display:grid;grid-template-columns:80px 1fr;gap:20px}
+h2{font:600 32px/1.55 var(--serif);letter-spacing:.05em}
+.summary h2,.note h2{font-size:24px}
+.summary p,section>p{text-align:justify;color:#3c443f}
+section{margin:76px auto 0}
+.heading{padding-top:22px;border-top:1px solid #84897e;gap:18px;margin-bottom:22px}
+.heading small{font:italic 26px Georgia}
+.heading em{margin-left:auto;color:var(--muted);font:italic 19px Georgia}
+#pairs{display:grid;grid-template-columns:1fr 1fr;gap:46px 25px}
+#pairs figure{min-width:0}
+#pairs p{font-size:15px;color:var(--muted);margin-top:5px}
+#pairs figcaption{font:600 20px/1.55 var(--serif);margin-top:15px}
+#pairs b{font:600 14px "Microsoft YaHei UI",sans-serif}
+#pairs .split{aspect-ratio:4/3}
+#pairs img{object-fit:contain;background:#121715}
+#pairs .split{aspect-ratio:8/5}
+#pairs .lake img{object-fit:cover}
+.enlarge{margin-left:auto;padding:4px 8px;background:transparent;color:var(--rust);font:13px "Microsoft YaHei UI",sans-serif;white-space:nowrap}
+.enlarge:hover{color:white}
+dialog{width:min(94vw,126vh,1320px);padding:12px;border:0;color:var(--ink);background:var(--paper)}
+dialog::backdrop{background:#111a19da}
+dialog .split{aspect-ratio:8/5}
+dialog .lake{aspect-ratio:4/3}
+dialog .split img{object-fit:contain}
+dialog form{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px;gap:6px;font-weight:bold}
+dialog form button{padding:4px 10px}
+body:has(dialog[open]){overflow:hidden}
+section>p{max-width:810px;margin-bottom:23px}
+.sequence{max-width:880px;margin:0 auto}
+.frame{aspect-ratio:4/3}
+output{font:22px Consolas,monospace}
+.transport{gap:25px;background:#f1f0e9;padding:15px 23px}
+button{font:inherit;color:white;background:var(--ink);border:0;padding:6px 15px;cursor:pointer;white-space:nowrap;font-size:14px}
+button:hover{background:var(--rust)}
+.timeline{flex:1;min-width:0}
+.timeline input{width:100%;display:block;margin:0;accent-color:var(--rust);height:25px;cursor:pointer}
+.ticks{justify-content:space-between;font:13px Consolas,monospace;color:var(--muted)}
+iframe{width:100%;height:clamp(540px,62vw,690px);border:none;display:block;background:#121715}
+.note{padding:24px 0 0;border-top:1px solid var(--rule);font-size:15px}
+.note p{margin:10px auto}
+footer{margin-top:64px;padding:25px 0;border-top:1px solid var(--rule);color:var(--muted);font-size:13px}
+@media(max-width:760px){
+ header{height:auto;flex-wrap:wrap;gap:12px;padding:14px 0 10px}
+ nav{order:3;width:100%;justify-content:space-between;margin:0;gap:6px}
+ .wordmark{font-size:14px;gap:7px}.wordmark svg{width:30px}
+ .mast{padding:33px 0 26px}.mast p{font-size:17px;letter-spacing:.055em}
+ .eyebrow{font-size:10px}.hero .split{aspect-ratio:1.15}
+ figcaption{gap:8px;flex-wrap:wrap;font-size:13px}
+ .hero figcaption span{width:100%;margin:0}
+ .tag,output{top:9px;font-size:11px;padding:5px 7px}.left{left:9px}.right,output{right:9px}
+ .summary{display:block;margin:32px 0 0}.summary h2{margin-bottom:10px}
+ h2{font-size:25px}.heading small{font-size:21px}.heading{gap:11px;padding-top:14px;margin-bottom:15px}
+ .heading em{display:none}
+ section,.note{margin-top:46px}
+ body{font-size:15px}.transport{padding:9px;gap:11px}
+ button{font-size:12px;padding:6px 9px}.ticks{font-size:10px}
+ #pairs{grid-template-columns:1fr;gap:28px}
+ .sequence figcaption span{display:none}iframe{height:min(76svh,640px);min-height:480px}
+ footer{font-size:11px;margin-top:36px}.note p{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
