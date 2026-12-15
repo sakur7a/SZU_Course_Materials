@@ -1,0 +1,3 @@
+<View><Image name="image" value="$image" zoom="true"/>
+<RectangleLabels name="bbox" toName="image"><Label value="expression" background="#36b37e"/></RectangleLabels>
+<TextArea name="transcription" toName="image" perRegion="true" editable="true" required="false" maxSubmissions="1" rows="1" displayMode="region-list" placeholder="输入完整算式，如50+40=90"/></View>

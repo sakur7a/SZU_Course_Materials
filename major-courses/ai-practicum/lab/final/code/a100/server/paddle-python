@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -e
+export WORK=/home/course/course/runner/ai_loop
+export PYTHONPATH="$WORK/paddle_runtime:$WORK/vendor:${PYTHONPATH:-}"
+export LD_LIBRARY_PATH="$WORK/paddle_runtime/nvidia/cudnn/lib:$WORK/paddle_runtime/nvidia/nccl/lib:$(find "$CONDA_PREFIX/lib/python3.10/site-packages/nvidia" -type d -name lib | paste -sd:):${LD_LIBRARY_PATH:-}"
+exec "$CONDA_PREFIX/bin/python" "$@"

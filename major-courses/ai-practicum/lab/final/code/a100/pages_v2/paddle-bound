@@ -1,0 +1,5 @@
+#!/bin/bash
+set -eu
+case "$WORKSHEET_GPU" in 4|5|6|7);;*)exit 90;;esac
+export CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES="$WORKSHEET_GPU"
+exec "$WORK/paddle-python" "$@"

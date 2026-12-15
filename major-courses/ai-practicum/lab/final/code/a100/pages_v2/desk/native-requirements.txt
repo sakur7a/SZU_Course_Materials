@@ -1,0 +1,12 @@
+numpy==1.26.4
+Pillow==12.1.0
+opencv-python==4.11.0.86
+paddlepaddle==3.0.0
+torch==2.6.0
+torchvision==0.21.0
+ultralytics==8.4.0
+fastapi==0.115.14
+uvicorn==0.34.3
+pydantic>=2.8,<3
+requests>=2.32,<3
+httpx==0.28.1

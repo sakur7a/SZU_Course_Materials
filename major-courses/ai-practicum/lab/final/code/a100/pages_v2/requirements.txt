@@ -1,0 +1,12 @@
+# CPU-only statistical verification and report figures
+numpy==1.26.4
+matplotlib==3.9.2
+SciencePlots==2.2.2
+Pillow==10.4.0
+# API demo
+requests==2.32.3
+fastapi==0.115.14
+httpx==0.28.1
+uvicorn==0.34.3
+pydantic>=2.8,<3
+# remote training is isolated in runner. Versions: ultralytics 8.4.0, torch 2.5.1+cu118, paddlepaddle-gpu 3.0.0.
