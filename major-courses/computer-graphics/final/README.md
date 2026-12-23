@@ -1,14 +1,16 @@
 # 粤海漫游 · 深圳大学
 
-[打开交互式作品展示](https://something4nothing.top/SZU_Course_Materials/computer-graphics/final/) · [桌面程序](code/main.cpp) · [素材与署名](code/assets/CREDITS.txt)
+[打开交互式作品展示](https://sakur7a.github.io/SZU_Course_Materials/computer-graphics/final/) · [桌面程序](code/main.cpp) · [素材与署名](code/assets/CREDITS.txt)
 
 从天人广场的浑天仪出发，在文山湖看夜间倒影，沿南区校道走到致理楼和致远门。模型依据校园底图与照片估计，建筑尺寸、植被位置和光照均为教学近似。
 
 ## 在线体验
 
+[《桌上的荔园》](https://sakur7a.github.io/SZU_Course_Materials/computer-graphics/final/#film)用一分钟从微缩沙盘飞入校园。可按六个章节跳转，或查看[新版桌面程序的交互画面与加载实测](https://sakur7a.github.io/SZU_Course_Materials/computer-graphics/final/#studio)。此处源码对应公开基础版。
+
 左右拖动分界线，对照天人广场的夕照和夜景，以及纹理、环境反射、阴影和湖面镜像的作用。拖动致远门时间轴或播放序列，可观察 17:00 至 21:00 的 25 个实机采样。安装 Pillow 后，可用 `python export_figures.py build/szu-campus.exe` 重新导出对照画面。
 
-[独立全景页](https://something4nothing.top/SZU_Course_Materials/computer-graphics/final/panorama.html)提供五处机位，拖动环视，滚轮或双指缩放，点罗盘复位。天人广场提供夕照与夜景，其余四处提供日间与夜景。短片为 18 秒 OpenGL 实机漫游。
+[独立全景页](https://sakur7a.github.io/SZU_Course_Materials/computer-graphics/final/panorama.html)提供五处机位，拖动环视，滚轮或双指缩放，点罗盘复位。天人广场提供夕照与夜景，其余四处提供日间与夜景。全景页内的南区短片为 18 秒 OpenGL 实机漫游。
 
 浏览器用 WebGL 对六个方向的实机画面重新投影，支持在固定位置环视。为减小下载量，网页按机位载入图像。人物移动、碰撞、实时水波和连续时间轴在原生程序中运行。不同方向独立渲染，反光与动态物体在拼接处可能有轻微差异。
 

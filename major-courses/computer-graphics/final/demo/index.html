@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>粤海漫游 · 深圳大学校园场景的实时渲染</title>
-<meta name="description" content="拖动对照五组 OpenGL 实机画面，沿时间轴观察致远门入夜，在五个校园机位自由环视。">
-<link rel="stylesheet" href="paper.css">
+<meta name="description" content="观看一分钟短片《桌上的荔园》，拖动对照五组 OpenGL 实机画面，沿时间轴观察致远门入夜，在五个校园机位自由环视。">
+<link rel="stylesheet" href="paper.css?v=2">
 </head>
 <body id="top">
 <header>
 <a class="wordmark" href="#top" aria-label="回到开头">
 <svg viewBox="0 0 54 54" width="37" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="27" cy="27" r="21"/><ellipse cx="27" cy="27" rx="10" ry="25" transform="rotate(34 27 27)"/><ellipse cx="27" cy="27" rx="26" ry="8" transform="rotate(-16 27 27)"/><path d="M11 7l32 40"/></svg>
 <span>深圳大学 <i>/</i> 计算机图形学</span></a>
-<nav><a href="#compare">渲染对照</a><a href="#dusk">昼夜变化</a><a href="#tour">全景漫游</a></nav>
+<nav><a href="#film">校园短片</a><a href="#compare">渲染对照</a><a href="#dusk">昼夜变化</a><a href="#tour">全景漫游</a><a href="#studio">微缩沙盘</a></nav>
 <a class="repo" href="https://github.com/sakur7a/SZU_Course_Materials/tree/main/major-courses/computer-graphics/final">GitHub ↗</a>
 </header>
 <main>
@@ -26,12 +26,25 @@
 <figcaption><b>图 1</b> 天人广场 · 浑天仪与喷泉 <span>左右拖动分界线，对照同一机位</span></figcaption>
 </figure>
 <div class="summary"><h2>摘要</h2><p>从天人广场的铜环到文山湖的倒影，同一束光落在金属、石材和水面上，会留下怎样的差别？模型以校园地图和地形数据为基础，在 OpenGL 中绘制建筑、道路、植被与水体。下面的对照图固定相机位置和观察方向，分别展示纹理、环境反射、投影与水面镜像的作用。</p></div>
+<section id="film">
+<div class="heading"><small>01</small><h2>桌上的荔园</h2><em>A campus in miniature</em></div>
+<p>地形铺开，楼群从桌面升起。镜头穿过致腾楼的连桥，绕过时光广场的日晷，在雨后的文山湖上回望校园。全片用一条连续的相机轨迹拍摄，点击下方时间可跳到对应景点。</p>
+<video controls playsinline preload="none" width="1920" height="1080" poster="figures/desk.webp" src="liyuan.mp4" aria-label="桌上的荔园，一分钟校园漫游，配乐与环境声"></video>
+<div class="chapters" role="group" aria-label="短片章节">
+<button data-time="0"><time>00:00</time>沙盘生长</button>
+<button data-time="11.5"><time>00:11.5</time>致腾连桥</button>
+<button data-time="21.5"><time>00:21.5</time>广场日晷</button>
+<button data-time="33"><time>00:33</time>天人暮雨</button>
+<button data-time="44.5"><time>00:44.5</time>文山湖畔</button>
+<button data-time="53"><time>00:53</time>夜色全景</button>
+</div>
+</section>
 <section id="compare">
-<div class="heading"><small>01</small><h2>渲染效果对照</h2><em>Rendering studies</em></div>
+<div class="heading"><small>02</small><h2>渲染效果对照</h2><em>Rendering studies</em></div>
 <div id="pairs"></div>
 </section>
 <section id="dusk">
-<div class="heading"><small>02</small><h2>致远门的四小时</h2><em>Light over time</em></div>
+<div class="heading"><small>03</small><h2>致远门的四小时</h2><em>Light over time</em></div>
 <p>从树影横过校道，到灯柱照亮雨棚，观察白色钢梁、路缘和沥青的亮度如何变化。拖动时间轴可逐帧查看 17:00 至 21:00 的 25 个实机采样。</p>
 <figure class="sequence">
 <div class="frame"><img id="gate" loading="lazy" alt="致远门的格栅雨棚与校道" src="figures/gate-10.webp"><output for="time">18:40</output></div>
@@ -42,14 +55,30 @@
 </figure>
 </section>
 <section id="tour">
-<div class="heading"><small>03</small><h2>校园全景漫游</h2><em>Panoramic views</em></div>
+<div class="heading"><small>04</small><h2>校园全景漫游</h2><em>Panoramic views</em></div>
 <p>选择五个固定机位中的一个，拖动环视四周。每个时段使用六个方向的实机图像，通过 WebGL 投影到当前视野。右侧罗盘可恢复原始构图。</p>
 <iframe title="交互式校园全景" loading="lazy" src="panorama.html" allowfullscreen></iframe>
 <figcaption><b>图 7</b> 粤海校区 · 五处全景机位 <a href="panorama.html">独立打开全景 ↗</a></figcaption>
 </section>
+<section id="studio">
+<div class="heading"><small>05</small><h2>从沙盘走进校园</h2><em>Inside the desktop edition</em></div>
+<div class="stills">
+<figure><img loading="lazy" width="1280" height="800" src="figures/model.webp" alt="工作台上的校园沙盘和楼栋选区"><figcaption><b>图 8</b>微缩沙盘</figcaption><p>在桌面版中，拖动旋转沙盘，滚轮缩放。指向楼栋查看名称，单击飞入校园，按 B 回到工作台。</p></figure>
+<figure><img loading="lazy" width="1280" height="800" src="figures/portal.webp" alt="天人广场的铜环内外分别呈现夜景和日景"><figcaption><b>图 9</b>时空之窗</figcaption><p>按 V 打开时空窗，铜环内外同时显示两个时刻。按回车穿过铜环，沿校道继续漫游。</p></figure>
+</div>
+<h3>什么时候加载三维模型？</h3>
+<p>打开地图时只读取底图、地名和选区。鼠标移到沙盘的“校园生长”或“进入校园”按钮上时，程序开始预读模型。进入三维场景后，固定机位可以复用建筑和地形的颜色与深度，水波和行人仍逐帧更新。</p>
+<table><caption>桌面预览版实测 · 两版各启动 3 次，取中位数</caption>
+<thead><tr><th>测量项目</th><th>优化前</th><th>优化后</th></tr></thead>
+<tbody><tr><th>地图提交绘制</th><td>493 ms</td><td>435 ms</td></tr>
+<tr><th>空沙盘首帧</th><td>1,194 ms</td><td>411 ms</td></tr>
+<tr><th>地图入口峰值工作集</th><td>1,535 MB</td><td>151 MB</td></tr>
+<tr><th>完整沙盘峰值工作集</th><td>1,750 MB</td><td>1,490 MB</td></tr></tbody></table>
+<p class="method">Windows · RTX 4060 Laptop GPU。地图计时到提交绘制，空沙盘计时到首帧完成。工作集包含共享内存，不含独立显存。首次进入完整沙盘仍需加载全校模型。</p>
+</section>
 <section class="note"><h2>项目说明</h2><p>所有画面均来自 C++ 校园漫游程序。建筑尺度、灯光强度和树木位置依照校园底图与照片估计。桌面程序支持自由移动、人物跑跳、实时水波与连续昼夜切换。</p>
-<a href="https://github.com/sakur7a/SZU_Course_Materials/tree/main/major-courses/computer-graphics/final">源码、场景资源及构建方法 ↗</a></section>
+<a href="https://github.com/sakur7a/SZU_Course_Materials/tree/main/major-courses/computer-graphics/final">公开基础版源码、场景资源及构建方法 ↗</a></section>
 </main>
 <footer><a href="https://www.openstreetmap.org/copyright">地图数据 © OpenStreetMap contributors</a><a href="#top">返回页首 ↑</a></footer>
-<script src="paper.js"></script>
+<script src="paper.js?v=2"></script>
 </body></html>

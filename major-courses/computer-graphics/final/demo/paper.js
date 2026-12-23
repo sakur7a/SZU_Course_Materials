@@ -103,3 +103,16 @@ new IntersectionObserver(([entry],observer)=>{
   next();next()
  }
 },{rootMargin:'300px'}).observe(gate)
+
+const film = select('#film video')
+const chapters = [...document.querySelectorAll('.chapters button')]
+for (const chapter of chapters) {
+ chapter.addEventListener('click', () => {
+  film.currentTime = Number(chapter.dataset.time)
+  film.play().catch(() => film.focus())
+ })
+}
+film.addEventListener('timeupdate', () => {
+ const current = chapters.filter(button => Number(button.dataset.time) <= film.currentTime).pop()
+ for (const button of chapters) button.setAttribute('aria-current', String(button === current))
+})
