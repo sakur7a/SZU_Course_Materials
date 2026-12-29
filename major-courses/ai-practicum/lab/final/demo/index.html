@@ -12,11 +12,11 @@
   <link rel="preload" href="fonts/bold.woff2?v=4" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/regular.woff2?v=4" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="fonts/serif.css?v=4">
-  <link rel="stylesheet" href="paper.css?v=4">
+  <link rel="stylesheet" href="paper.css?v=5">
   <script defer src="data.js?v=4"></script>
   <script defer src="study.js?v=4"></script>
   <script defer src="paper.js?v=4"></script>
-  <script defer src="experiments.js?v=4"></script>
+  <script defer src="experiments.js?v=5"></script>
 </head>
 <body>
 <header id="home">
@@ -212,22 +212,6 @@
         <div><dt>整页端到端 F1</dt><dd>先汇总所有测试页，再计算 <strong>2 × 命中题数 ÷（预测 bbox 数 + 参考题数）</strong>。漏检的题无法命中，重复 bbox 还会增加分母。</dd></div>
         <div><dt>P95 推理时延</dt><dd>逐页记录推理时间，取第 95 百分位。约 95% 的页面能在这个时间内处理完。只在相同设备和测试条件下比较。</dd></div>
       </dl>
-      <div class="continuation" id="score-example">
-        <h3>读对的题数没变，为什么 F1 提高了？</h3>
-        <p class="lead">切换发布前后与仅去重三种方案，查看 48 页、384 题的实测计数。</p>
-        <div class="switches" id="score-options" role="group" aria-label="选择计分示例">
-          <button aria-pressed="true">发布前</button>
-          <button aria-pressed="false">仅去重</button>
-          <button aria-pressed="false">去重并更新识别器</button>
-        </div>
-        <div class="calculation" aria-live="polite">
-          <p id="counts"></p>
-          <div id="equation"></div>
-          <div id="subscores"></div>
-          <p id="score-reason"></p>
-        </div>
-        <p class="note">这是发布后复用 48 页做的单模型对照。下节选样实验按 16 组种子分别计算 F1，再取均值。发布决策只用另设的 30 页验证集。</p>
-      </div>
     </div>
   </section>
 

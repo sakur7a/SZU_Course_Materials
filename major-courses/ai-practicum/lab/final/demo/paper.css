@@ -206,8 +206,6 @@ dialog::backdrop { background: #090f20cf }
   footer span { margin-inline: .3em }
 }
 /* Keep the additional experiments legible from the back of the room. */
-.continuation { margin-top: 2em; padding-top: 1.55em; border-top: 1px solid var(--line) }
-.continuation h3 { margin-bottom: .6em }
 .paper-table {
   width: 100%; border-collapse: collapse; font-size: .92rem; text-align: right;
   margin: 1.3em auto; font-variant-numeric: tabular-nums; line-height: 1.5;
@@ -236,7 +234,6 @@ details .math-line { margin-block: .35em; color: var(--blue); font-weight: 600 }
 }
 .definitions > div:last-child { border: 0 }
 .definitions dt { color: var(--blue) }
-.definitions + .continuation { margin-top: .9em }
 .switches {
   display: flex; justify-content: center; flex-wrap: wrap; gap: .35em;
   margin: 1.15em auto; font-size: .92rem;
@@ -249,23 +246,6 @@ details .math-line { margin-block: .35em; color: var(--blue); font-weight: 600 }
 .switches button[aria-pressed="true"] {
   color: white; background: var(--blue); border-color: var(--blue);
 }
-.calculation {
-  border-radius: 12px; border: 1px solid var(--line);
-  padding: 1em 1.3em; background: white;
-}
-.narrow #counts, #equation, #subscores { text-align: center; text-wrap: balance }
-#counts { font-size: .95rem; color: var(--muted) }
-#subscores {
-  display: flex; flex-wrap: wrap; justify-content: center; column-gap: 1em;
-  color: var(--muted); font-size: .9rem; padding-bottom: .65em;
-  margin-bottom: .65em; border-bottom: 1px solid var(--line);
-}
-#subscores span { white-space: nowrap }
-#equation {
-  color: #1f4fa7; font-size: 1.4rem; font-weight: 700;
-  margin: .35em auto .52em; line-height: 1.45; font-variant-numeric: tabular-nums;
-}
-#score-reason { min-height: 3.64em }
 .component-pair {
   display: grid; grid-template-columns: 1fr 1.16fr;
   align-items: center; gap: 3%;
@@ -326,10 +306,8 @@ details .math-line { margin-block: .35em; color: var(--blue); font-weight: 600 }
   .acceptance td:not(:last-child)::before { display: block; content: attr(data-label); color: var(--muted); font-size: .9em }
   .acceptance td:nth-child(5) { grid-column: 1 / -1 }
   .acceptance td:nth-child(5):not(:last-child)::before { display: inline; margin-right: .5em }
-  .calculation { padding: 1em .85em }
   .switches { font-size: clamp(13px, 3.5vw, 16px); gap: .4em }
   .switches button { padding: .52em .6em }
-  #equation { font-size: clamp(15px,4.3vw,23px) }
 }
 @media (min-width: 1171px) and (max-width: 1320px) {
   nav .button { padding-inline: .82em }

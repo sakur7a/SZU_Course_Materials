@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const {postPublish, gateJobs} = window.APP_DATA;
+  const {gateJobs} = window.APP_DATA;
   const {swap} = window.STUDY;
   const node = id => document.getElementById(id);
   const put = (id, value) => { node(id).textContent = value; };
@@ -17,28 +17,6 @@
     buttons.forEach((b, i) => b.addEventListener('click', () => select(i)));
     select(buttons.findIndex(b => b.getAttribute('aria-pressed') === 'true'));
   }
-
-  const scoreNotes = [
-    '同一道题可能出现多个 bbox。只有一个能与原题配对，其余 bbox 都会增加预测总数。',
-    '去掉了 37 个多余的 bbox，命中数仍是 153。分母变小，整页 F1 提高了 2.24 个百分点。',
-    '在同样的 308 个 bbox 上，新识别器修复了 24 题，也读错了原先读对的 9 题。净增 15 道正确转写，整页 F1 再提高 4.34 个百分点。'
-  ];
-  controls('score-options', i => {
-    const r = postPublish[i];
-    put('counts', '命中 ' + r.tp + ' 题　错读 ' + r.wrong + ' 题　漏检 ' + r.miss + ' 题　误检 ' + r.extra + ' 个 bbox');
-    put('equation', 'F1 = 2 × ' + r.tp + ' ÷ (' + r.pred + ' + ' + r.gt + ') = ' + pct(200 * r.tp / (r.pred + r.gt)));
-    const scores = [
-      '端到端精确率 ' + pct(100 * r.tp / r.pred),
-      '召回率 ' + pct(100 * r.tp / r.gt),
-      '匹配 bbox 的文字准确率 ' + pct(100 * r.tp / (r.tp + r.wrong))
-    ];
-    node('subscores').replaceChildren(...scores.map(text => {
-      const span = document.createElement('span');
-      span.textContent = text;
-      return span;
-    }));
-    put('score-reason', scoreNotes[i]);
-  });
 
   const findings = {
     balanced: '两类各半时，只换识别器就从 36.74% 提高到 41.60%。按两种顺序平均，识别端贡献 4.81 个百分点，16 对种子全部为正。检测端贡献 0.41 个百分点，区间跨零，改善尚不确定。',

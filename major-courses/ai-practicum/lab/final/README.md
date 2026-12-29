@@ -2,7 +2,7 @@
 
 **[项目主页](https://sakur7a.github.io/SZU_Course_Materials/ai-practicum/lab/final/)** · [交互演示](https://sakur7a.github.io/SZU_Course_Materials/ai-practicum/lab/final/demo.html) · [网页源码](demo/) · [增量训练验证记录](demo/media/validation.csv)
 
-项目主页按摘要、数据闭环、模型架构、模型训练、评测指标、选样消融、组件贡献、轻量化和发布回滚展开。可点选手写算式核对预测，切换三个计分方案和四种题型权重，对照三种采样策略。离线时保留整个 `demo/` 文件夹，直接打开 `index.html`。
+项目主页按摘要、数据闭环、模型架构、模型训练、评测指标、选样消融、组件贡献、轻量化和发布回滚展开。可点选手写算式核对预测，切换四种测试口径，对照三种采样策略。离线时保留整个 `demo/` 文件夹，直接打开 `index.html`。
 
 进入「交互演示」后可在审校台模拟纠错、切换选样轮次、比较模型版本和测试权重。点击「全屏答辩演示」开始自动导览，左右方向键切换章节，按 F 切换全屏，按 A 播放或停止，按 ? 查看快捷键。
 
