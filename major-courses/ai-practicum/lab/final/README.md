@@ -1,6 +1,6 @@
 # 课程大作业 · 整页作业识别与数据闭环
 
-**[打开「纸上」答辩演示](https://sakur7a.github.io/SZU_Course_Materials/ai-practicum/lab/final/)** · [网页源码](demo/) · [增量训练验证记录](demo/media/validation.csv)
+**[打开答辩演示](https://sakur7a.github.io/SZU_Course_Materials/ai-practicum/lab/final/)** · [网页源码](demo/) · [增量训练验证记录](demo/media/validation.csv)
 
 普通模式可连续浏览项目页。电脑上点击「开始演示」进入全屏，左右方向键切换章节，按 F 切换全屏，点击截图查看原图。首页右下角的自动演示约 4 分钟，会依次展示选样轮次、四版模型和两种测试权重。离线时保留整个 `demo/` 文件夹，直接打开 `index.html`。
 

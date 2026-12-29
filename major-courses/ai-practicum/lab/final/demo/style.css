@@ -12,10 +12,9 @@ header{text-align:center;padding:clamp(40px,5.4vh,78px) 22px clamp(36px,4.8vh,66
 .venue,.btn,.main-actions,nav,.tools,.loop,.loop a,.mini,.fix>div,.links,.links>*,.bar,.bar div,.legend,.panelhead,.seg,.metric,.compare,.returnHead,.trainpath,.models,.trace{display:flex;align-items:center}
 .venue,.main-actions,nav,.btn,.links,.mini,.fix>div{justify-content:center}
 .venue{gap:16px;color:#263f84;font-size:16px;letter-spacing:.05em;font-weight:600;line-height:1;margin-bottom:24px}
-.venue span,em{background:linear-gradient(125deg,#3065dc,#8c3acc);background-clip:text;color:transparent}
-.venue span{font:italic 800 32px/1.15 Georgia,serif;letter-spacing:-.07em;background-image:linear-gradient(130deg,#00adbf,#7241df)}
+
+.venue span{background-clip:text;color:transparent;font:italic 800 32px/1.15 Georgia,serif;letter-spacing:-.07em;background-image:linear-gradient(130deg,#00adbf,#7241df)}
 h1{font-size:clamp(34px,3.15vw,50px);line-height:1.34;letter-spacing:-.032em;font-weight:750}
-em{font-style:normal}
 .intro{font-size:clamp(17px,1.3vw,20px);margin:12px auto 20px;color:#48526a}
 .affiliation{color:#616986;font-size:16px;letter-spacing:.05em}
 .main-actions,nav{gap:10px;flex-wrap:wrap}
@@ -266,8 +265,6 @@ article p{margin:18px auto}
  .venue{font-size:14px;gap:12px;margin-bottom:18px}
  .venue span{font-size:27px}
  h1{font-size:clamp(25px,6.5vw,34px);text-wrap:balance}
- h1 em{display:block;font-size:1.4em;line-height:1.45}
- h1 span{display:none}
  .intro{font-size:15px;margin:12px auto;max-width:28em}
  .affiliation{font-size:14px}
  .btn{font-size:14px;padding:8px 14px}

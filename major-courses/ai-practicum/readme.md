@@ -1,7 +1,7 @@
 # 人工智能课程实训
 
 - 学期：2026秋
-- 大作业「纸上」支持[在线查看整页作业识别与数据闭环演示](https://sakur7a.github.io/SZU_Course_Materials/ai-practicum/lab/final/)。
+- 大作业支持[在线查看整页作业识别与数据闭环演示](https://sakur7a.github.io/SZU_Course_Materials/ai-practicum/lab/final/)。
 
 | 实验 | 内容 | 资料 |
 |---|---|---|
