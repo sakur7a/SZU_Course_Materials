@@ -18,6 +18,10 @@
   background: #fffffff0; padding: .28em .75em; border-radius: 2em;
   box-shadow: 0 1px 7px #263e7115;
 }
+#read-percent {
+  margin-left: .6em; padding-left: .6em; border-left: 1px solid #cbd6eb;
+  color: var(--blue); font: 600 .96em Arial, sans-serif; font-variant-numeric: tabular-nums;
+}
 @media (max-width: 700px) { #chapter { top: 5px; right: 6px; font-size: 13px } }
 @media print { #chapter { display: none } }
 body, h1, h2, h3, p, figure, dl, dd { margin: 0 }

@@ -65,13 +65,19 @@
   const viewer = byId('viewer');
   const video = byId('recording');
   const chapter = byId('chapter');
+  const chapterName = byId('chapter-name');
+  const readPercent = byId('read-percent');
   const sections = [...document.querySelectorAll('header nav a')].map(link => ({
     title: link.textContent, section: byId(link.hash.slice(1))
   }));
   function updateChapter() {
     const current = sections.findLast(item => item.section.getBoundingClientRect().top <= innerHeight * .32);
     const label = current?.title || '';
-    if (chapter.textContent !== label) chapter.textContent = label;
+    const distance = document.documentElement.scrollHeight - innerHeight;
+    const progress = distance > 0 ? Math.min(1, Math.max(0, scrollY / distance)) : 0;
+    const percent = Math.round(progress * 100) + '%';
+    if (chapterName.textContent !== label) chapterName.textContent = label;
+    if (readPercent.textContent !== percent) readPercent.textContent = percent;
     chapter.hidden = !label || !video.paused;
   }
   window.addEventListener('scroll', updateChapter, { passive: true });
