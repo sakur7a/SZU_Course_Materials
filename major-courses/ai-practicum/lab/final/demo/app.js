@@ -24,14 +24,14 @@ function icon(key) {
 }
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
 const stages = [
-  ['home','项目概览','',18],
-  ['recognize','整页识别','scan',28],
-  ['feedback','纠错回流','edit',32],
-  ['review','标注审校','check',26],
-  ['quota','反馈选样','layers',38],
-  ['train','增量训练','chip',28],
-  ['publish','验证发布','rocket',32],
-  ['results','实验结果','chart',38]
+  ['home','项目概览',''],
+  ['recognize','整页识别','scan'],
+  ['feedback','纠错回流','edit'],
+  ['review','标注审校','check'],
+  ['quota','反馈选样','layers'],
+  ['train','增量训练','chip'],
+  ['publish','验证发布','rocket'],
+  ['results','实验结果','chart']
 ];
 const shots = {
   recognition:'整页识别与第 05 框纠错',return:'反馈回流与任务回执',studio:'Label Studio 审校记录',
@@ -60,40 +60,41 @@ function paper(i=0,compare=false) {
       return `<span class="box ${issue?'issue':''}" style="left:${x/s.width*100}%;top:${y/s.height*100}%;width:${(a-x)/s.width*100}%;height:${(b-y)/s.height*100}%"><b style="${duplicate?'left:auto;right:0':''}">${pad(j+1)}</b></span>`;
     }).join('')}</div>`;
 }
-function intro() {
- return `<section class="home enter">
-    <div class="intro">
-      <div class="eyebrow"><i></i>深圳大学 &nbsp; / &nbsp; 人工智能课程实训</div>
-      <h1>从一处错读，<br>到一次<em>模型迭代<svg viewBox="0 0 315 24" aria-hidden="true"><path d="M4 20Q123 -4 311 9Q181 5 70 21"/></svg></em></h1>
-      <p>一张手写作业，八个检测框。模型把字母 D 读成了数字 0。<br class="wide">从这条反馈出发，看纠错数据如何用于下一轮训练。</p>
-      <div class="actions"><a class="primary" href="#recognize">开始演示 ${icon('arrow')}</a><a href="#results" class="textlink">${icon('chart')} 查看实验结果</a></div>
-    </div>
-    <div class="art" aria-label="真实样页与第 05 框的纠错示意">
-      <div class="artboard">
-        <svg class="orbit" viewBox="0 0 620 490" aria-hidden="true">
-          <path class="dash" d="M165 437C48 420 -39 336 110 198S516 4 578 91C642 180 516 299 417 352"/>
-          <path class="orbitArr" d="m563 74 18 20-3-27Z"/><circle cx="66" cy="248" r="6"/>
-        </svg>
-        <div class="stack">${paper()}<div class="sweep"></div></div>
-        <div class="flag">${icon('scan')}<span>检测到 <b>8</b> 个算式</span></div>
-        <div class="note"><div><strong>05</strong> 文字纠错 <small>置信度 94.0%</small></div>
-          <div class="formula"><s>0</s>=2k+b ${icon('arrow')} <b>D</b>=2k+b</div>
-        </div>
-      </div>
-    </div>
-  </section>`;
+
+const stops = [
+ ['home',14],['abstract',18],['recognize',24],['feedback',28],['review',21],
+ ['quota',32],['train',22],['publish',24],['comparison',26],['results',31]
+];
+function teaser() {
+ const cards=[
+  ['整页识别','recognize',`<img class="raw" src="media/worksheet.jpg" alt="手写作业原图">${icon('arrow')}${paper()}`],
+  ['纠错回流','feedback',`<div class="fix"><div class="hand"></div><div><code><s>0</s>=2k+b</code>${icon('arrow')}<code><b>D</b>=2k+b</code></div><small>第 05 框 &nbsp; · &nbsp; 置信度 94.0%</small></div>`],
+  ['审校与选样','quota',`<div class="sampleView"><img src="media/studio.png" alt="标注平台的作业审校记录"></div>${icon('arrow')}<div class="tinyPool">${[1,2,3,4,5,6].map(n=>`<i>${n<3?'7':'x'}</i>`).join('')}</div>`],
+  ['训练与发布','publish',`<div class="before"><small>更新前</small>54.43%</div>${icon('arrow')}<div class="after"><small>发布版</small>58.50%</div><span class="scope">整页 F1 · 30 页验证集</span>`]
+ ];
+ return `<figure class="overview"><div class="montage">${cards.map(([title,id,body],i)=>`<a href="#${id}"><strong>${'①②③④'[i]} ${title}</strong><div class="mini">${body}</div></a>`).join('')}</div>
+ <figcaption><b>图 1　从识别到发布。</b> 上排展示一次错读和修订，下排展示独立的审校、选样与训练记录。点击任一部分查看对应环节。</figcaption></figure>`;
+}
+function abstract() {
+ return `<section id="abstract" class="alt"><div class="container">
+ <h2>项目概览</h2>
+ <div class="abstract"><p>一张作业有八道题。模型把字母 D 读成数字 0，却给出了 <b>94.0%</b> 的置信度。只检查置信度低的结果，就会漏掉这类错误。</p>
+ <p>我们从 <b>30 页、240 题</b> 起步，让用户能指出具体哪一框读错了。审校人员核对整页后，系统根据上一版模型的错误分布，决定下一轮该补多少数字题和含字母题。模型通过验证后接收新的作业与反馈。</p></div>
+ <div class="loop">${stages.slice(1,7).map(([id,name,key],i)=>`<a href="#${id}">${icon(key)}${name}</a>${i<5?icon('arrow'):''}`).join('')}
+ <span><b>新版继续识别，收集下一轮反馈</b></span></div>
+ </div></section>`;
 }
 function shot(name, cls='') {
  return `<button class="shot ${cls}" data-shot="${name}" aria-label="放大查看${shots[name]}"><img src="media/${name}.png" alt="${shots[name]}"></button>`;
 }
 const stepText=[
  null,
- ['一张作业，<br>两步识别','先用 YOLO26n 在整页作业上框出算式，再让 PP-OCRv5 逐框转写。每个结果都能对应到原图中的位置。','这页检测到 8 个框。看左列第三行，模型把开头的 D 读成了 0。','审校台 · 实测识别结果'],
- ['94% 的置信度，<br>也会认错字','用户选中第 05 框，标记文字错误，填入正确算式。系统把原图、模型版本、预测快照和修订建议一起送到 Label Studio。','平台返回任务 #75，待标注从 0 变为 1。此时反馈还没有进入训练集。','审校台 · 任务回执'],
- ['先核对整页，<br>再导出标签','审校时要检查整页是否漏框、多框或读错。确认后，检测器得到位置标签，识别器得到算式切图与文字。','图中是另一批审校回放。用公开参考标注模拟修订，真实调用平台接口，三轮共导出 18 页、144 题。','Label Studio · 审校回放'],
- ['只有 6 个名额，<br>该补哪些题？','每轮普通页和方格页各选 3 张。先看每种版式下报错最多的 3 页，用其中数字题和含字母题的比例定配额。','再按版式和题型随机抽页，既补充薄弱题型，也保留不同难度的笔迹。','独立对照实验 · 每轮新增 6 页'],
- ['审校完成后，<br>两个模型怎么学？','在另一次 A100 增量训练验收中，系统从 Label Studio 导出两批共 48 页修订，合并已有样本，得到 96 页、768 题。','这批修订用公开参考标注模拟。系统保存训练快照，分别验证双模型更新、只更新检测器和只更新识别器。','增量训练 · 独立工程验收'],
- ['验证通过，<br>才切换版本','在同一批 30 页上，检测 mAP 和文字准确率都不能下降，整页 F1 必须提高，P95 耗时不能超过基线的 1.2 倍。','双模型一起更新时，文字准确率下降。最终只更新识别器并启用重复框抑制。新版继续识别、接收反馈，旧版可回滚。','发布记录 · 30 页验证集']
+ ['先用 YOLO26n 在整页作业上框出算式，再让 PP-OCRv5 逐框转写。每个结果都能对应到原图中的位置。','这页检测到 8 个框。看左列第三行，模型把开头的 D 读成了 0。','审校台 · 实测识别结果'],
+ ['用户选中第 05 框，标记文字错误，填入正确算式。系统把原图、模型版本、预测快照和修订建议一起送到 Label Studio。','平台返回任务 #75，待标注从 0 变为 1。此时反馈还没有进入训练集。','审校台 · 任务回执'],
+ ['审校时要检查整页是否漏框、多框或读错。确认后，检测器得到位置标签，识别器得到算式切图与文字。','图中是另一批审校回放。用公开参考标注模拟修订，真实调用平台接口，三轮共导出 18 页、144 题。','Label Studio · 审校回放'],
+ ['每轮普通页和方格页各选 3 张。先看每种版式下报错最多的 3 页，用其中数字题和含字母题的比例定配额。','再按版式和题型随机抽页，既补充薄弱题型，也保留不同难度的笔迹。','独立对照实验 · 每轮新增 6 页'],
+ ['在另一次 A100 增量训练验收中，系统从 Label Studio 导出两批共 48 页修订，合并已有样本，得到 96 页、768 题。','这批修订用公开参考标注模拟。系统保存训练快照，分别验证双模型更新、只更新检测器和只更新识别器。','增量训练 · 独立工程验收'],
+ ['在同一批 30 页上，检测 mAP 和文字准确率都不能下降，整页 F1 必须提高，P95 耗时不能超过基线的 1.2 倍。','双模型一起更新时，文字准确率下降。最终只更新识别器并启用重复框抑制。新版继续识别、接收反馈，旧版可回滚。','发布记录 · 30 页验证集']
 ];
 function labels(texts) {
   return `<div class="seg">${texts.map((t,i)=>`<button data-tab="${i}">${t}</button>`).join('')}</div>`;
@@ -114,18 +115,50 @@ function media(n) {
  case 6:return `<div class="publish"><div class="metric"><span>整页 F1</span>54.43% ${icon('arrow')} <b>58.50%</b></div>${shot('published')}<small>已发布 &nbsp; live-462cfb5ebd3b &nbsp; · &nbsp; P95 耗时 70.7 → 64.9 ms</small></div>`;
  }
 }
+
 function step(n) {
- const [title,desc,aside,cap]=stepText[n];
+ const [desc,aside,cap]=stepText[n];
  const shotName=['','recognition','return','studio','','training','published'][n];
- return `<section class="step enter"><div class="copy">
-   <div class="eyebrow"><i></i> STEP ${pad(n)} &nbsp; / &nbsp; ${stages[n][1]}</div>
-   <h1>${title}</h1><p>${desc}</p><p class="aside">${aside}</p>
-   <div class="actions"><a href="#${stages[n-1][0]}" class="prev" aria-label="上一步">${icon('back')}</a>
-     <a class="primary" href="#${stages[n+1][0]}">${n===6?'查看实验结果':stages[n+1][1]}${icon('arrow')}</a></div></div>
-   <div class="frame"><div class="screen">${media(n)}</div><div class="caption"><span>${icon(n===4?'layers':'picture')}${cap}</span>
+ const [id,name]=stages[n];
+ return `<section id="${id}" class="stage ${n%2?'':'alt'}"><div class="container">
+   <h2><span>${pad(n)}</span>${name}</h2>
+   <p class="lead">${desc}</p>
+   <figure><div class="screen">${media(n)}</div>
+   <figcaption><b>图 ${n+1}　${cap}。</b> ${aside}</figcaption></figure>
+   <div class="links">
    ${n===1?'<button id="gallery">更多样页</button>':''}
-   ${n===6?'<button id="versions">四版同页对比</button>':''}
-   ${shotName?`<button data-shot="${shotName}">${icon('zoom')} 查看原图</button>`:'<span>16 组种子中的一组</span>'}</div></div></section>`;
+   ${n===6?'<a href="#comparison">四版同页对比</a>':''}
+   ${shotName?`<button data-shot="${shotName}">${icon('zoom')} 查看实测截图</button>`:''}
+   ${sourceLink(n)}</div></div></section>`;
+}
+function sourceLink(n) {
+ const [title,file]=sources[n];
+ return `<a target="_blank" rel="noopener" href="${repo+file}">${title} ${icon('up')}</a>`;
+}
+function comparison(){
+ return `<section id="comparison"><div class="container">
+ <h2>四版模型，同一张作业</h2>
+ <p class="lead">看左列第二题。冷启动模型把括号读成了 1，发布版恢复了括号，也去掉了重复框。右列第三题仍有漏检。</p>
+ <div class="versionView"><div class="versions" aria-label="选择模型版本">${['冷启动','直接挑错','反馈配额','最终发布'].map((v,i)=>`<button data-version="${i}">${v}</button>`).join('')}</div><div id="sheet"></div><div id="output"></div></div>
+ <figcaption><b>图 8　离线模型包实测。</b> 四版模型使用同一张数字题样页。列表保留每个检测框及原始转写，检测框数量不等于答对题数。</figcaption>
+ </div></section>`;
+}
+function fillRows(container,regions,compare){
+ container.replaceChildren();
+ regions.forEach((r,j)=>{
+  const row=document.createElement('div');
+  if(compare&&r.xyxy[0]<350&&r.xyxy[1]>240&&r.xyxy[1]<350)row.className='highlight';
+  row.innerHTML=`<span>${pad(j+1)}</span><code></code><span>${(100*r.ocr_score).toFixed(1)}%</span>`;
+  row.querySelector('code').textContent=r.text;
+  container.append(row);
+ });
+}
+function showVersion(i){
+ const result=versions[i];
+ $('sheet').innerHTML=paper(i,true);
+ $('output').innerHTML=`<strong>${result.version} · ${result.regions.length} 个检测框</strong><div class="rows"></div>`;
+ fillRows($('output').lastChild,result.regions,true);
+ document.querySelectorAll('[data-version]').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
 }
 function allocate() {
  const counts=[[1,2,1],[3,3,3],[4,3,4]];
@@ -134,7 +167,7 @@ function allocate() {
    const items=Array.from({length:6},(_,i)=>`<span style="--i:${i}" class="tile ${i>=6-num?'letter':''}">${i>=6-num?'x':'7'}</span>`).join('');
    return `<div class="strategy"><div>${['同池随机','固定均分','自主反馈配额'][k]}<small>含字母 <b>${num}</b> 页</small></div><div class="tiles">${items}</div></div>`;
  }).join('');
- document.querySelectorAll('.seg button').forEach((b,i)=>b.setAttribute('aria-pressed',i===round));
+ document.querySelectorAll('#quota .seg button').forEach((b,i)=>b.setAttribute('aria-pressed',i===round));
 }
 
 // Independent 48-page evaluation. Each row is R1–R3, averaged over 16 paired seeds.
@@ -144,65 +177,98 @@ const experiments=[
  {values:[[42.79994,45.41453,46.70412],[42.60324,45.99026,48.00593],[42.83581,45.21926,46.6671]],
   delta:'−0.04', win:7, ci:'−2.69 至 +2.59', conclusion:'按候选池的题型比例加权，反馈配额与随机几乎持平。收益取决于目标题型的覆盖需求。'}
 ];
+
 function result(){
- return `<section class="step end enter">
- <div class="copy">
- <div class="eyebrow"><i></i>实验结果 &nbsp; / &nbsp; 独立测试</div>
- <h1>同样的预算，<br>反馈选样有效吗？</h1>
- <div id="finding"></div>
- <div class="actions"><a href="#publish" class="prev" aria-label="上一步">${icon('back')}</a><a href="#home" class="primary">${icon('cycle')} 回到概览</a></div></div>
- <div class="frame"><div class="screen"><div class="panel chart">
- <div class="panelhead"><strong>整页 F1</strong>${labels(['两类各半','数字 ∶ 含字母 = 4 ∶ 1'])}</div>
- <div id="bars"></div><div class="legend"><span>同池随机</span><span>固定均分</span><span>反馈配额</span></div>
- </div></div><div class="caption"><span>独立 48 页 · 16 对种子 · 每轮新增 6 页</span><button id="details">评估口径 ${icon('up')}</button></div></div>
- </section>`;
+ return `<section id="results" class="alt"><div class="container">
+ <h2>同样的标注预算，反馈选样有效吗？</h2>
+ <p class="lead">每轮每组新增 6 页，在 48 页独立测试集上比较 16 对种子的平均整页 F1。切换题型权重，查看结论如何变化。</p>
+ <div class="findings"><div id="finding" aria-live="polite"></div>
+ <div class="screen"><div class="panel chart"><div class="panelhead"><strong>整页 F1</strong>${labels(['两类各半','数字 ∶ 含字母 = 4 ∶ 1'])}</div>
+ <div id="bars"></div><div class="legend"><span>同池随机</span><span>固定均分</span><span>反馈配额</span></div></div></div></div>
+ <div class="links"><button id="details">评估口径 ${icon('up')}</button>${sourceLink(7)}</div>
+ </div></section>`;
 }
 function chart(){
  const e=experiments[mix];
  $('finding').innerHTML=`<div class="delta"><b>${e.delta}</b> 个百分点 <small>末轮反馈配额相对随机</small></div>
  <p>${e.conclusion}</p><div class="ci">胜出 ${e.win} / 16 对 &nbsp; · &nbsp; 95% 配对区间 ${e.ci} 个百分点</div>`;
  $('bars').innerHTML=[0,1,2].map(i=>`<div class="group"><div class="series">${e.values.map((a,k)=>`<div class="col" style="--h:${a[i]*1.85}%;--i:${i*3+k}"><b>${a[i].toFixed(2)}%</b></div>`).join('')}</div><strong>第 ${i+1} 轮</strong></div>`).join('');
- document.querySelectorAll('.seg button').forEach((b,i)=>b.setAttribute('aria-pressed',i===mix));
+ document.querySelectorAll('#results .seg button').forEach((b,i)=>b.setAttribute('aria-pressed',i===mix));
 }
-function render(){
- page=Math.max(0,stages.findIndex(s=>s[0]===location.hash.slice(1)));
- document.querySelectorAll('nav a').forEach((a,i)=>{
-   const current=page===0?0:page===7?2:1;
-   if(i===current)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
- });
- $('scene').innerHTML=page===0?intro():page===7?result():step(page);
- if(page===4)allocate();
- if(page===7)chart();
- $('dock').innerHTML=stages.slice(1,7).map(([link,name,key],i)=>`
-   <a href="#${link}" ${page===i+1?'aria-current="step"':''} class="${page>i+1?'done':''}">
-    <div>${icon(key)}</div><span><small>${pad(i+1)}</small>${name}</span>
-   </a>${i===5?'':icon('next')}`).join('');
- const [title,file]=sources[page];
- $('source').innerHTML=`<a target="_blank" rel="noopener" href="${repo+file}">${title} ${icon('up')}</a>`;
- window.scrollTo(0,0);
- setAuto(playing);
+
+$('scene').innerHTML=teaser()+abstract()+[1,2,3,4,5,6].map(step).join('')+comparison()+result();
+allocate();chart();showVersion(0);
+const sections=stops.map(([id])=>$(id));
+let pending=0;
+new ResizeObserver(()=>document.documentElement.style.setProperty('--cover-height', $('home').offsetHeight+'px')).observe($('home'));
+function updatePosition(){
+ $('prev').disabled=page===0;
+ $('next').disabled=page===stops.length-1;
+ $('position').textContent=pad(page+1)+' / '+stops.length;
 }
+function trackScroll(){
+ clearTimeout(pending);
+ pending=setTimeout(()=>{
+  let nearest=0;
+  for(let n=1;n<sections.length;n++){
+   if(sections[n].getBoundingClientRect().top<=innerHeight*.46)nearest=n;
+  }
+  if(page!==nearest){page=nearest;updatePosition();if(playing)setAuto(true)}
+ },125);
+}
+function jump(i,smooth=true){
+ if(i<0||i>=stops.length)return;
+ page=i;
+ const el=sections[i];
+ const top=i===0?0:el.getBoundingClientRect().top+scrollY-Math.max(0,(innerHeight-el.offsetHeight)/2);
+ window.scrollTo({top,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'});
+ updatePosition();
+ if(playing)setAuto(true);
+}
+function go(offset){
+ const next=page+offset;
+ if(!stops[next])return;
+ history.replaceState(null,'','#'+stops[next][0]);
+ jump(next);
+}
+function fromHash(){
+ const i=stops.findIndex(([id])=>id===location.hash.slice(1));
+ jump(Math.max(i,0),false);
+}
+$('prev').onclick=()=>go(-1);
+$('next').onclick=()=>go(1);
+window.addEventListener('scroll',trackScroll,{passive:true});
+window.addEventListener('hashchange',fromHash);
+window.addEventListener('load',fromHash,{once:true});
+updatePosition();
 function setAuto(run){
  cancelAnimationFrame(animation);
  playing=run;
  $('auto').innerHTML=playing?icon('pause')+' 暂停演示':icon('play')+' 自动演示';
+ $('auto').setAttribute('aria-label',playing?'暂停演示':'自动演示');
  $('auto').title=playing?'暂停自动翻页':'从当前页自动翻页，全程 4 分钟';
  $('timer').style.transform='scaleX(0)';
  if(!playing)return;
- const duration=stages[page][3]*1000;
+ const duration=stops[page][1]*1000;
+ let frame=-1;
  deadline=performance.now()+duration;
  function tick(){
    const elapsed=1-(deadline-performance.now())/duration;
+   const id=stops[page][0];
+   const count=id==='comparison'?4:id==='quota'||id==='results'?3:1;
+   const next=Math.min(count-1,Math.floor(elapsed*count));
+   if(next!==frame){
+     frame=next;
+     if(id==='comparison')showVersion(frame);
+     if(id==='quota'){round=frame;allocate()}
+     if(id==='results'){mix=frame===1?1:0;chart()}
+   }
    $('timer').style.transform='scaleX('+Math.min(1,elapsed)+')';
    if(elapsed>=1){
-     if(page===7)setAuto(false);else go(1);
+     if(page===stops.length-1)setAuto(false);else go(1);
    }else animation=requestAnimationFrame(tick);
  }
  animation=requestAnimationFrame(tick);
-}
-function go(offset){
- const next=stages[page+offset];
- if(next)location.hash=next[0];
 }
 function modal(title,html,zoom=false){
  setAuto(false);
@@ -213,22 +279,16 @@ function modal(title,html,zoom=false){
  $('viewer').showModal();
  $('viewBody').scrollTop=0;
 }
-function gallery(i=0,compare=false){
- const title=compare?['冷启动','直接挑错','反馈配额','最终发布']:['含字母 · 普通','数字 · 普通','数字 · 方格','含字母 · 方格'];
- const result=compare?versions[i]:samples[i];
- const info=compare?'看左列第二题，冷启动把括号读成了 1，发布版恢复了括号并去掉重复框。右列第三题仍有漏检。单页示例不代表测试成绩。':'置信度表示模型对转写的把握程度。重复框和错读按原始预测保留。';
- modal(compare?'同一张作业 · 四版模型实测':'实测样页 · R3 反馈配额版',`<div class="gallery">
- ${paper(i,compare)}<div><div class="choices">${title.map((v,k)=>`<button data-example="${k}" data-compare="${compare}" aria-pressed="${k===i}">${v}</button>`).join('')}</div>
- <p>${result.version||'模型原始输出'} · ${result.regions.length} 个检测框</p><div id="rows"></div>
- <small>${info}</small></div></div>`);
- result.regions.forEach((r,j)=>{
-  const row=document.createElement('div');
-  if(compare&&r.xyxy[0]<350&&r.xyxy[1]>240&&r.xyxy[1]<350)row.className='highlight';
-  row.innerHTML=`<span>${pad(j+1)}</span><code></code><span>${(100*r.ocr_score).toFixed(1)}%</span>`;
-  row.querySelector('code').textContent=r.text;
-  $('rows').append(row);
- });
+
+function gallery(i=0){
+ const titles=['含字母 · 普通','数字 · 普通','数字 · 方格','含字母 · 方格'];
+ modal('实测样页 · R3 反馈配额版',`<div class="gallery">
+ ${paper(i)}<div><div class="choices">${titles.map((v,k)=>`<button data-example="${k}" aria-pressed="${k===i}">${v}</button>`).join('')}</div>
+ <p>模型原始输出 · ${samples[i].regions.length} 个检测框</p><div class="rows" id="rows"></div>
+ <small>置信度表示模型对转写的把握程度。重复框和错读按原始预测保留。</small></div></div>`);
+ fillRows($('rows'),samples[i].regions,false);
 }
+setAuto(false);
 $('zoom').onclick=()=>$('viewBody').classList.toggle('large');
 $('close').onclick=()=>$('viewer').close();
 $('viewer').onclick=e=>{if(e.target===$('viewer'))$('viewer').close()};
@@ -241,6 +301,7 @@ $('fullscreen').onclick=async()=>{
  }catch{ $('fullscreen').hidden=true; }
 };
 document.addEventListener('fullscreenchange',()=>{
+ requestAnimationFrame(()=>jump(page,false));
  $('fullscreen').innerHTML=icon(document.fullscreenElement?'shrink':'expand');
  $('fullscreen').setAttribute('aria-label',document.fullscreenElement?'退出全屏':'全屏演示');
 });
@@ -248,12 +309,24 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button,a');
  if(!b)return;
  const {shot,tab,example}=b.dataset;
+ if(playing&&(tab!==undefined||b.dataset.version!==undefined))setAuto(false);
  if(shot)modal(shots[shot],`<img class="original" src="media/${shot}.png" alt="${shots[shot]}">`,true);
  if(tab!==undefined){
-  if(page===4){round=+tab;allocate()}
-  if(page===7){mix=+tab;chart()}
+  if(b.closest('#quota')){round=+tab;allocate()}
+  if(b.closest('#results')){mix=+tab;chart()}
  }
- if(b.id==='gallery'||b.id==='versions'||example!==undefined)gallery(Number(example||0),b.id==='versions'||b.dataset.compare==='true');
+ if(b.id==='gallery'||example!==undefined)gallery(Number(example||0));
+ if(b.dataset.version!==undefined)showVersion(+b.dataset.version);
+ if(b.matches('a[href^="#"]')){
+  const id=b.hash.slice(1);
+  const i=stops.findIndex(s=>s[0]===id);
+   if(i>=0){
+    e.preventDefault();
+    history.pushState(null,'','#'+id);
+    jump(i);
+    if(b.matches('.primary')&&!document.fullscreenElement&&document.fullscreenEnabled&&innerWidth>820)$('fullscreen').click();
+   }
+ }
  if(b.id==='details')modal('评估口径',`<article><h2>同一批测试页，两种题型权重</h2>
  <p>用 30 页、240 题冷启动。三种策略分别续训三轮，每轮每组新增 6 页。每轮用同一组 48 张独立测试页评估，数字题与含字母题各 24 页，报告 16 对种子的平均结果。</p>
  <p>只有位置匹配且算式转写正确才记为命中。整页 F1 综合精确率与召回率。配对区间来自对种子和页面的重采样。</p>
@@ -265,13 +338,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(1)}
  if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(-1)}
  if(e.key.toLowerCase()==='f'&&!$('fullscreen').hidden)$('fullscreen').click();
- if(e.key==='Home')location.hash='home';
- if(e.key==='End')location.hash='results';
+ if(e.key==='Home'){e.preventDefault();go(-page)}
+ if(e.key==='End'){e.preventDefault();go(stops.length-1-page)}
  if(e.key==='Escape')setAuto(false);
 });
-window.addEventListener('hashchange',()=>{
- if($('viewer').open)$('viewer').close();
- render();
-});
-render();
-Object.keys(shots).forEach(key=>{const img=new Image();img.src='media/'+key+'.png'});

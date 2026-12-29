@@ -11,22 +11,36 @@
 <script defer src="app.js"></script>
 </head>
 <body>
-<header>
-  <div class="shell top">
-    <a href="#home" class="brand" aria-label="纸上，返回概览"><img src="mark.svg" alt="" width="39" height="39"><b>纸上</b><span>整页作业识别与数据闭环</span></a>
-    <nav aria-label="章节"><a href="#home">项目概览</a><a href="#recognize" id="flowlink">闭环演示</a><a href="#results">实验结果</a></nav>
-    <div class="tools">
-      <a href="https://github.com/sakur7a/SZU_Course_Materials/tree/main/major-courses/ai-practicum/lab/final" target="_blank" rel="noopener" title="GitHub 项目仓库" aria-label="GitHub 项目仓库" data-icon="github"></a>
-      <button id="fullscreen" title="全屏演示 (F)" aria-label="全屏演示" data-icon="expand"></button>
-    </div>
+<div id="timer"></div>
+<header id="home">
+  <div class="venue"><span>SZU</span> 人工智能课程实训 · 2026 秋</div>
+  <h1><em>纸上</em><span>：</span>整页手写作业识别与数据闭环</h1>
+  <p class="intro">从一次手写算式错读出发，跟踪反馈如何经过审校、选样与训练，最终影响模型发布。</p>
+  <p class="affiliation">深圳大学 &nbsp; · &nbsp; 课程大作业</p>
+  <div class="main-actions">
+    <a class="btn primary" href="#abstract"><span data-icon="play"></span>开始演示</a>
+    <a class="btn primary" href="https://github.com/sakur7a/SZU_Course_Materials/tree/main/major-courses/ai-practicum/lab/final" target="_blank" rel="noopener"><span data-icon="github"></span>GitHub</a>
   </div>
-  <div id="timer"></div>
+  <nav aria-label="项目章节">
+    <a class="btn" href="#abstract">项目概览</a><a class="btn" href="#feedback">纠错回流</a>
+    <a class="btn" href="#quota">反馈选样</a><a class="btn" href="#comparison">版本对比</a><a class="btn" href="#results">实验结果</a>
+  </nav>
 </header>
-<main class="shell">
-  <div id="scene" aria-live="polite"></div>
-  <div id="dock" aria-label="数据闭环的六个阶段"></div>
-  <footer><span id="source"></span><div class="keys"><kbd>←</kbd><kbd>→</kbd> 切换页面</div><button id="auto"></button></footer>
-</main>
+<main id="scene"></main>
+<footer>
+  <a href="#home">返回顶部 ↑</a>
+  <p>纸上 · 深圳大学人工智能课程实训</p>
+  <p>样页来自 HME100K 公开手写数据。页面展示实测记录，审校回放与增量训练使用公开参考标注模拟修订。</p>
+  <p>项目页设计参考 <a href="https://mrt-cvpr.github.io/" target="_blank" rel="noopener">MRT</a></p>
+</footer>
+<div class="tools" aria-label="演示控制">
+  <a href="#home" data-icon="up" aria-label="回到顶部" title="回到顶部"></a>
+  <button id="prev" data-icon="back" aria-label="上一节" title="上一节 (←)"></button>
+  <span id="position"></span>
+  <button id="next" data-icon="arrow" aria-label="下一节" title="下一节 (→)"></button>
+  <button id="auto" aria-label="自动演示"></button>
+  <button id="fullscreen" title="全屏演示 (F)" aria-label="全屏演示" data-icon="expand"></button>
+</div>
 <dialog id="viewer" aria-label="查看实测截图"><div class="bar"><strong id="viewTitle"></strong><div><button id="zoom" title="放大或还原" data-icon="zoom"></button><button id="close" aria-label="关闭" data-icon="close"></button></div></div><div id="viewBody"></div></dialog>
 <noscript>请开启 JavaScript 查看演示。</noscript>
 </body>
