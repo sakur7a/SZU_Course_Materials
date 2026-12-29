@@ -1,11 +1,23 @@
-/* One reading column, with the same measure in the offline edition. */
+/* Source Han Serif CN 2.003, renamed web subsets. See fonts/OFL.txt. */
+@font-face {
+  font-family:"Worksheet Serif";
+  src:url("fonts/regular.woff2") format("woff2");
+  font-weight:400;
+  font-display:swap;
+}
+@font-face {
+  font-family:"Worksheet Serif";
+  src:url("fonts/bold.woff2") format("woff2");
+  font-weight:600 700;
+  font-display:swap;
+}
 :root {
   color-scheme:light;
   --paper:#faf9f5;
   --ink:#20201e;
   --soft:#64645f;
   --link:#1944ac;
-  font:18px/1.8 Arial,"Microsoft YaHei","PingFang SC","Noto Sans CJK SC","Noto Sans SC",sans-serif;
+  font:18px/1.8 "Worksheet Serif","Source Han Serif CN","Source Han Serif SC","Noto Serif SC",serif;
   color:var(--ink);
   background:var(--paper);
   font-variant-numeric:tabular-nums;
@@ -69,7 +81,7 @@ figcaption b {color:var(--ink)}
 .example {height:clamp(175px,24vh,275px);display:flex;align-items:center;justify-content:space-evenly;gap:1.3em}
 .brackets {background:url(media/numbers.png) 17.5% 38.5% / 278% auto no-repeat;width:43%;aspect-ratio:3.6}
 #reading {font-size:clamp(22px,1.8vw,29px);font-family:Arial,sans-serif;line-height:1.65;min-width:9em;letter-spacing:.025em}
-#reading small {display:block;font-size:15px;color:var(--soft);letter-spacing:0}
+#reading small {display:block;font:15px/1.65 "Worksheet Serif","Source Han Serif CN",serif;color:var(--soft);letter-spacing:0}
 table {width:100%;border-collapse:collapse;text-align:right;font-size:19px}
 td,th {font-weight:400;padding:.52em 0}
 th:first-child {text-align:left}
