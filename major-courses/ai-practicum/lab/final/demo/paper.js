@@ -124,7 +124,7 @@
       ['home'], ['loop', '#loop .enlarge'], ['abstract'],
       ['pipeline', '#pipeline .enlarge'], ['sampling'], ['sampling-comparison'],
       ['training-plan'], ['metrics'], ['strategy-results', '#strategy-results'], ['results-plot', '#results-plot .charts'],
-      ['attribution'], ['compact'], ['release', '.acceptance'], ['loop-video', '.movie']
+      ['annotation-time', '#annotation-time'], ['attribution'], ['compact'], ['release', '.acceptance'], ['loop-video', '.movie']
     ];
     const current = () => stops.findIndex(([id]) => id === location.hash.slice(1));
     function go(index) {

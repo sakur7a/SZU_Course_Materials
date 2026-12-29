@@ -9,14 +9,14 @@
   <meta property="og:image" content="https://sakur7a.github.io/SZU_Course_Materials/ai-practicum/lab/final/media/loop.png">
   <meta property="og:type" content="website">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
-  <link rel="preload" href="fonts/bold.woff2?v=6" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/regular.woff2?v=6" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="fonts/serif.css?v=6">
+  <link rel="preload" href="fonts/bold.woff2?v=7" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/regular.woff2?v=7" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts/serif.css?v=7">
   <link rel="stylesheet" href="paper.css?v=12">
   <script defer src="data.js?v=4"></script>
 <script defer src="formulas.js"></script>
   <script defer src="study.js?v=4"></script>
-  <script defer src="paper.js?v=13"></script>
+  <script defer src="paper.js?v=14"></script>
   <script defer src="experiments.js?v=7"></script>
 </head>
 <body>
@@ -194,6 +194,14 @@
           <p>区间来自 10,000 次配对重采样，同时抽取种子和测试页，测试页按版式与题型分层。对同一批结果做补充分析时，不把它们计为新独立测试。</p>
         </details>
       </div>
+      <figure id="annotation-time" class="results-figure">
+        <h3>预标注能节省多少人工时间？</h3>
+        <p class="lead">每页平均用时从 457.8 秒降至 120.2 秒，节省约 5 分 38 秒，降幅为 73.74%。</p>
+        <a class="enlarge" href="media/annotation-time.png">
+          <img loading="lazy" src="media/annotation-time.png" width="2400" height="840" alt="从零手工标注平均每页 457.8 秒，先由模型预标注再由人工校正平均每页 120.2 秒。">
+        </a>
+        <figcaption><strong>图 6　单页标注耗时。</strong> 同一位标注员在 Label Studio 中分别完成 3 页手工标注和 3 页预标注校正。圆点表示每页实测值，菱形表示组内均值。两组分别包含 120 和 121 个参考 bbox，手工组无漏标，预标注校正组漏标 1 个。</figcaption>
+      </figure>
       <div class="more">
         <a href="demo.html#results">交互查看实验结果 ↗</a>
         <a href="https://github.com/sakur7a/SZU_Course_Materials/tree/main/major-courses/ai-practicum/lab/final/results">逐轮实验数据 ↗</a>
@@ -224,7 +232,7 @@
             <img id="swap-chart" src="media/swap-balanced.png" loading="lazy" width="1440" height="820" alt="两类各半时，检测端平均贡献 0.41 个百分点，识别端贡献 4.81 个百分点。">
           </a>
         </div>
-        <figcaption><strong>图 6　组件互换实验。</strong> 在同一种子下交叉配对两组模型。横向读表，只换识别器。纵向读表，只换 bbox。图中圆点为两种替换顺序的平均贡献，横线为配对 95% 置信区间。</figcaption>
+        <figcaption><strong>图 7　组件互换实验。</strong> 在同一种子下交叉配对两组模型。横向读表，只换识别器。纵向读表，只换 bbox。图中圆点为两种替换顺序的平均贡献，横线为配对 95% 置信区间。</figcaption>
       </figure>
       <div class="narrow">
         <p class="takeaway" id="swap-finding" aria-live="polite"></p>

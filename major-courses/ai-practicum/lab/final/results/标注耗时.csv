@@ -1,0 +1,7 @@
+﻿condition,task_id,seconds,gt_boxes,missed_boxes,false_positive_boxes,text_errors
+manual,63,342.136,30,0,0,2
+manual,68,581.535,45,0,0,10
+manual,71,449.666,45,0,0,4
+prelabel,73,241.674,30,0,10,3
+prelabel,74,57.712,45,0,1,5
+prelabel,78,61.205,46,1,1,3

@@ -135,8 +135,32 @@ def strategy_comparison():
     finish(fig, "strategy-comparison.png")
 
 
+def annotation_time():
+    from statistics import mean
+    with (PROJECT / "results" / "标注耗时.csv").open(encoding="utf-8-sig", newline="") as f:
+        data = list(csv.DictReader(f))
+    fig, ax = plt.subplots(figsize=(12, 4.2))
+    fig.subplots_adjust(left=.18, right=.95, bottom=.23, top=.94)
+    ax.set(xlim=(0, 620), ylim=(-.38, 1.62), xticks=range(0,601,100))
+    ax.set_yticks([1, 0], ["从零手工标注", "预标注后校正"])
+    ax.set_xlabel("每页人工操作时间（秒）", labelpad=8)
+    ax.set_axisbelow(True)
+    ax.grid(axis="x", color=GRID, lw=1)
+    ax.tick_params(length=0, pad=8)
+    for y, key, color in [(1,"manual",BLUE),(0,"prelabel",TEAL)]:
+        values = sorted(float(r["seconds"]) for r in data if r["condition"] == key)
+        assert len(values) == 3
+        avg = mean(values)
+        ax.hlines(y, min(values), max(values), color=color, lw=2, alpha=.5)
+        ax.scatter(values, [y-.115,y+.115,y-.115], color=color, s=95, zorder=3)
+        ax.scatter(avg, y, marker="D", s=112, facecolor="white", edgecolor=INK, lw=2, zorder=4)
+        ax.text(avg, y+.28, f"平均 {avg:.1f} 秒", color=color, ha="center", weight="bold", fontsize=18)
+    finish(fig, "annotation-time.png")
+
+
 if __name__ == "__main__":
     setup()
+    annotation_time()
     strategy_comparison()
     rounds()
     effects()
