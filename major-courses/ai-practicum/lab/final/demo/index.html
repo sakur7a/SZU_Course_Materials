@@ -335,8 +335,8 @@
       <h2>模型轻量化</h2>
       <p class="lead">早期整页模型的检测与识别权重合计缩小了 72.50%。</p>
       <p>我们保留 YOLO 检测器，移除 OCR 仅在训练时使用的辅助头，将识别器中二维及以上的浮点权重以 FP16 保存。加载时还原为 FP32，推理时仍使用单精度。</p>
-      <table class="paper-table" aria-label="早期整页模型在同一次 Kaggle CPU 会话中的轻量化结果">
-        <caption>同一次 Kaggle CPU 测试 · 60 页、480 题</caption>
+      <table class="paper-table" aria-label="早期整页模型在同一次 CPU 会话中的轻量化结果">
+        <caption>CPU 测试 · 60 页、480 题</caption>
         <thead><tr><th scope="col">指标</th><th scope="col">完整版</th><th scope="col">轻量版</th></tr></thead>
         <tbody>
           <tr><th scope="row">两模型合计</th><td>209.82 MiB</td><td class="good">57.69 MiB</td></tr>
