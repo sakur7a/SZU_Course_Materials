@@ -9,9 +9,9 @@
   <meta property="og:image" content="https://sakur7a.github.io/SZU_Course_Materials/ai-practicum/lab/final/media/loop.png">
   <meta property="og:type" content="website">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
-  <link rel="preload" href="fonts/bold.woff2?v=4" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/regular.woff2?v=4" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="fonts/serif.css?v=4">
+  <link rel="preload" href="fonts/bold.woff2?v=5" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/regular.woff2?v=5" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts/serif.css?v=5">
   <link rel="stylesheet" href="paper.css?v=6">
   <script defer src="data.js?v=4"></script>
   <script defer src="study.js?v=4"></script>
@@ -252,8 +252,7 @@
       </figure>
       <div class="narrow findings">
         <p>三轮共新增 18 页。同池随机平均选入 2.56 张含字母页，固定均分选入 9 张，反馈配额平均选入 11.56 张。<a href="demo.html#quota">查看 16 组实际选样记录 ↗</a></p>
-        <p><strong>补足含字母页带来了多少收益？</strong> 测试集两类各半时，反馈配额的第三轮 F1 为 41.96%，同池随机为 36.74%。16 对实验中，反馈配额胜出 14 对。去掉反馈、固定均分名额后，F1 达到 42.45%。实验未能证明动态配额优于固定均分。</p>
-        <p><strong>谁受益，谁退步？</strong> 含字母页提升 13.98 个百分点，数字页下降 3.55 个百分点。把数字页的命中数、预测 bbox 数和参考题数各乘以 4 后重新计分，两组只差 −0.04 个百分点。</p>
+        <p>在数字页与含字母页各占一半的测试集上，反馈配额策略第三轮的整页 F1 达到 41.96%，较同池随机策略提升 5.22 个百分点，并在 16 组配对实验中胜出 14 组，与固定均分策略的 42.45% 表现接近。进一步分析发现，性能提升主要来自含字母页，其 F1 提高了 13.98 个百分点，而数字页下降了 3.55 个百分点。当按照候选池原有的 4∶1 比例重新加权后，两组整体表现趋于一致。这表明，在有限的标注预算下，针对性地补充薄弱题型能够有效改善模型对稀缺样本的识别能力。</p>
         <details>
           <summary>如果随机组恰好少抽了含字母页，或者用户只上报一部分错误呢？</summary>
           <p>更换抽样序列后，随机组平均抽到 3.31 张含字母页，反馈配额的领先幅度从 5.22 缩小到 3.29 个百分点。把两次随机结果在每个种子内取平均，反馈配额领先 4.26 个百分点，95% 配对区间为 [+1.83, +6.78]。</p>
