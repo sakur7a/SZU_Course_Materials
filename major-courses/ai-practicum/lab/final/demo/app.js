@@ -142,7 +142,8 @@ function guide(){
 $('guide').onclick=guide;
 function focusPage(){
   const el=pages[page];
-  window.scrollTo(0,el.getBoundingClientRect().top+scrollY);
+  const margin=page===0?0:Math.max(0,(innerHeight-el.offsetHeight)/2);
+  window.scrollTo(0,el.getBoundingClientRect().top+scrollY-margin);
 }
 function go(i,changeHash=true){
   if(i<0||i>=pages.length)return;
@@ -150,16 +151,23 @@ function go(i,changeHash=true){
   if(changeHash)history.replaceState(null,'','#'+pages[i].id);
   focusPage();
 }
+document.querySelectorAll('a[href^="#"]:not(#start)').forEach(link=>{
+  link.onclick=e=>{
+    const i=pages.findIndex(p=>p.id===link.hash.slice(1));
+    if(i>=0){e.preventDefault();stop();go(i)}
+  };
+});
 function fromHash(){
   const i=pages.findIndex(p=>p.id===location.hash.slice(1));
-  if(i>=0)go(i,false);
+  if(i>=0){stop();go(i,false)}
 }
 window.addEventListener('load',fromHash);
 window.addEventListener('hashchange',fromHash);
 window.addEventListener('scroll',()=>{
   clearTimeout(refresh);
   refresh=setTimeout(()=>{
-    const i=pages.findLastIndex(p=>p.getBoundingClientRect().top<=innerHeight*.46);
+    if(scrollY<2){if(page!==0){page=0;stop()}return}
+    const i=pages.findLastIndex(p=>p.getBoundingClientRect().top<=innerHeight*.5);
     if(i>=0&&i!==page){page=i;stop()}
   },90);
 },{passive:true});
@@ -178,10 +186,16 @@ $('start').onclick=e=>{
 function stop(){
   cancelAnimationFrame(timer);
   timer=0;
+  if(document.body.classList.contains('playing')){
+    document.body.classList.remove('playing');
+    focusPage();
+  }
   document.title='整页手写作业识别与数据闭环';
 }
 function play(){
-  stop();
+  cancelAnimationFrame(timer);
+  document.body.classList.add('playing');
+  focusPage();
   document.title='▶ 整页手写作业识别与数据闭环';
   const el=pages[page];
   const start=performance.now(), duration=Number(el.dataset.seconds)*1000;
