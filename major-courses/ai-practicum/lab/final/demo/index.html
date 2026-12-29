@@ -14,8 +14,9 @@
   <link rel="stylesheet" href="fonts/serif.css?v=5">
   <link rel="stylesheet" href="paper.css?v=6">
   <script defer src="data.js?v=4"></script>
+<script defer src="formulas.js"></script>
   <script defer src="study.js?v=4"></script>
-  <script defer src="paper.js?v=6"></script>
+  <script defer src="paper.js?v=7"></script>
   <script defer src="experiments.js?v=6"></script>
 </head>
 <body>
@@ -49,7 +50,7 @@
   <section id="abstract">
     <div class="narrow">
       <h2>摘要</h2>
-      <p>手写的 <span class="math">D=2k+b</span> 被读成了 <span class="math">0=2k+b</span>，模型却给出了 <strong>94.0%</strong> 的识别置信度。只复查低置信度结果，就会漏掉这道题。我们把整页识别、用户纠错、人工审校和增量训练接在一起，让每次修订都能追溯到原始笔迹和当时的模型。</p>
+      <p>手写的 <span class="math" data-formula>D=2k+b</span> 被读成了 <span class="math" data-formula>0=2k+b</span>，模型却给出了 <strong>94.0%</strong> 的识别置信度。只复查低置信度结果，就会漏掉这道题。我们把整页识别、用户纠错、人工审校和增量训练接在一起，让每次修订都能追溯到原始笔迹和当时的模型。</p>
       <p>每轮只能多标注 6 页时，我们用上一版模型的错误分布决定各类作业的名额，再从同类中随机抽页。在数字页和含字母页各半的独立测试集上，第三轮整页 F1 比同池随机高 <strong>5.22 个百分点</strong>。</p>
       <dl class="questions">
         <div><dt>工程问题</dt><dd>怎样让用户这一次纠错，成为下一次模型训练可以使用的数据？</dd></div>
@@ -154,7 +155,7 @@
         <a class="enlarge" href="media/architecture.png">
           <img loading="lazy" src="media/architecture.png" width="1672" height="941" alt="两阶段推理架构。上方为整页检测，下方为单题转写，橙色箭头追踪同一道算式。">
         </a>
-        <figcaption><strong>图 2　从整页到单题。</strong> 检测器融合不同尺度的特征，用 bbox标出每道题的位置。系统沿橙色 bbox 裁出单题，缩放并补边至 48 × 320 像素。识别器用 PP-HGNetV2-B4 提取特征，经 SVTR 编码、CTC 解码，再将文字和置信度关联到原来的 bbox。图中 94.3% 对应 <span class="math">320+4x=560</span> 这一题。</figcaption>
+        <figcaption><strong>图 2　从整页到单题。</strong> 检测器融合不同尺度的特征，用 bbox 标出每道题的位置。系统沿橙色 bbox 裁出单题，缩放并补边至 48 × 320 像素。识别器用 PP-HGNetV2-B4 提取特征，经 SVTR 编码、CTC 解码，再将文字和置信度关联到原来的 bbox。图中 94.3% 对应 <span class="math" data-formula>320+4x=560</span> 这一题。</figcaption>
       </figure>
     </div>
   </section>

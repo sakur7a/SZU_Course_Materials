@@ -55,9 +55,9 @@
     const bounds = [x - 10, y - 10, r - x + 20, b - y + 20];
     byId('crop').setAttribute('viewBox', bounds.join(' '));
     ['x', 'y', 'width', 'height'].forEach((attr, i) => byId('bounds').setAttribute(attr, bounds[i]));
-    byId('predicted').textContent = region.text;
+    showFormula(byId('predicted'), region.text);
     byId('predicted').classList.toggle('miss', region.is_error);
-    byId('expected').textContent = region.gt ?? region.text;
+    showFormula(byId('expected'), region.gt ?? region.text);
     byId('try').href = 'demo.html?box=' + (index + 1) + '#workbench';
   }
   inspect(sample.default_box);

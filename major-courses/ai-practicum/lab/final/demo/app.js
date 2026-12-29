@@ -141,13 +141,13 @@
     const r = heroSample.regions[heroIdx];
     $('heroCropTag').textContent = `bbox ${pad2(heroIdx + 1)} · 原始笔迹`;
     drawCrop($('heroCropCanvas'), heroSample.media, r.xyxy, 14);
-    $('heroPred').textContent = r.text;
+    showFormula($('heroPred'), r.text);
     $('heroPred').className = `pair-val ${r.is_error ? 'text-vermilion' : 'text-teal'}`;
     $('heroConf').textContent = `置信度 ${(r.ocr_score * 100).toFixed(1)}%`;
 
     if (r.is_error) {
       $('heroRightLabel').textContent = '参考修订';
-      $('heroGt').textContent = r.gt;
+      showFormula($('heroGt'), r.gt);
       $('heroGt').className = 'pair-val text-cobalt';
       $('heroStatus').textContent = r.ocr_score >= 0.9 ? '高置信错读' : '识别错读';
     } else {
