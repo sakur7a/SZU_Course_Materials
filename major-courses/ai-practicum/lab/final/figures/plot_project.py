@@ -1,4 +1,4 @@
-"""Build the two PNG figures for the project page from the published tables.
+"""Build the PNG figures for the project page from the published tables.
 
 Requires Python 3.10+, Matplotlib, SciencePlots and Source Han Serif CN
 (Regular and Bold). Set SOURCE_HAN_SERIF_DIR for an unregistered font folder.
@@ -107,7 +107,36 @@ def effects():
     finish(fig, "effects.png")
 
 
+def strategy_comparison():
+    """The shift study's matched arm reuses the high-error arm's quotas."""
+    with (PROJECT / "results" / "整页进化账本.csv").open(encoding="utf-8-sig", newline="") as f:
+        scores = {(r["策略"], int(r["轮次"])): float(r["端到端F1%"])
+                  for r in csv.DictReader(f) if r["任务"] == "新题型回流"
+                  and r["分区"] == "锁定测试" and r["模型数"] == "12"}
+    fig, ax = plt.subplots(figsize=(13, 5.3), dpi=180)
+    fig.subplots_adjust(left=.068, right=.985, top=.79, bottom=.135)
+    ax.set_axisbelow(True)
+    ax.grid(axis="y", color=GRID, lw=1)
+    ax.spines["left"].set_visible(False)
+    ax.set(ylim=(0, 50), yticks=range(0, 51, 10), xlim=(0, 12))
+    ax.set_xticks([2, 6, 10], ["第一轮", "第二轮", "第三轮"])
+    ax.tick_params(length=0, pad=9)
+    fig.text(.04, .902, "整页 F1（%）", fontsize=18, weight="bold", color=INK, va="center")
+    for offset, key, label, color in [
+        (-1.08, "分层随机", "分层随机", BLUE),
+        (0, "反馈选样", "高错页优先", TEAL),
+        (1.08, "题型配平随机", "反馈配额（沿用高错组名额）", "#ce8527"),
+    ]:
+        vals = [scores[key, r] for r in (1, 2, 3)]
+        bars = ax.bar([x + offset for x in (2, 6, 10)], vals, .91, label=label, color=color)
+        ax.bar_label(bars, fmt="%.2f", fontsize=16, weight="bold", color=INK, padding=5)
+    fig.legend(loc="center right", bbox_to_anchor=(.995, .90), ncol=3, handlelength=1.1,
+               handletextpad=.5, columnspacing=1.3, frameon=False, fontsize=16)
+    finish(fig, "strategy-comparison.png")
+
+
 if __name__ == "__main__":
     setup()
+    strategy_comparison()
     rounds()
     effects()

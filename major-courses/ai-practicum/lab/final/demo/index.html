@@ -16,7 +16,7 @@
   <script defer src="data.js?v=4"></script>
 <script defer src="formulas.js"></script>
   <script defer src="study.js?v=4"></script>
-  <script defer src="paper.js?v=7"></script>
+  <script defer src="paper.js?v=8"></script>
   <script defer src="experiments.js?v=6"></script>
 </head>
 <body>
@@ -39,7 +39,7 @@
     <a class="button" href="#pipeline">模型架构</a>
     <a class="button" href="#sampling">模型训练</a>
     <a class="button" href="#metrics">评测指标</a>
-    <a class="button" href="#results">消融实验</a>
+    <a class="button" href="#results">实验结果</a>
     <a class="button" href="#attribution">组件贡献</a>
     <a class="button" href="#compact">轻量化</a>
     <a class="button" href="#release">发布与回滚</a>
@@ -233,23 +233,31 @@
 
   <section class="tint" id="results">
     <div class="wide">
-      <h2>消融实验与结果</h2>
+      <h2>实验与结果</h2>
       <p class="lead">相同的起点、标注页数和训练计划，只改变选样规则。</p>
       <div class="narrow">
         <p><strong>直接挑错页有效吗？</strong> 在早期纯数字实验里，每轮补充 30 页，三轮后高错页优先组达到 85.17%，随机组也达到 83.89%。8 对种子的差值为 +1.28 个百分点，95% 区间为 [−0.29, +2.93]，未观察到稳定优势。</p>
+      </div>
+      <figure class="results-figure" id="strategy-results">
+        <a class="enlarge" href="media/strategy-comparison.png">
+          <img src="media/strategy-comparison.png" loading="lazy" width="2600" height="1060" alt="第三轮整页 F1，分层随机 39.89%，高错页优先 41.75%，沿用高错组名额的反馈配额 43.12%。">
+        </a>
+        <figcaption><strong>图 4　三种选样策略的整页 F1。</strong> 在 160 页探索测试集上，按 12 对随机种子取平均。反馈配额组沿用高错页优先组在每种版式下的题型名额，再从同类中随机抽页。第三轮比直接挑高错页高 1.37 个百分点。</figcaption>
+      </figure>
+      <div class="narrow">
         <details>
           <summary>怎样区分“挑中了难页”和“补足了新题型”？</summary>
           <p>在 160 页探索测试中，我们做了 12 对实验。第三组照用高错页组每轮选出的题型名额，但在每种版式、题型内重新随机抽页。两组都平均补入 11 张含字母页，而分层随机组平均只补入 4.67 张。</p>
           <p>第三轮分层随机为 39.89%，直接选高错页为 41.75%，沿用名额后重新抽页为 43.12%。这提示题型覆盖很重要。由于第三组借用了另一组的名额，后续独立确认改由每组自己的上一版模型计算配额。</p>
         </details>
-        <p><strong>独立确认时，为什么加入固定均分？</strong> 为了检验补足含字母页是否一定要依靠反馈，我们保留同池随机和反馈配额，用<strong>固定均分</strong>替换高错页优先。固定均分不看报错，每轮直接选 3 张数字页和 3 张含字母页，仍保持两种版式各 3 页。</p>
+        <p><strong>独立确认时，为什么加入固定均分？</strong> 为了检验补足含字母页是否一定要依靠反馈，后续实验中，反馈配额组按本组上一版模型的错误分布分配名额，同时用<strong>固定均分</strong>替换高错页优先。固定均分不看报错，每轮直接选 3 张数字页和 3 张含字母页，仍保持两种版式各 3 页。</p>
       </div>
       <figure class="results-figure" id="results-plot">
         <div class="charts">
           <a class="enlarge" href="media/rounds.png?v=2"><img src="media/rounds.png?v=2" loading="lazy" width="1440" height="1040" alt="三轮整页 F1。第三轮同池随机为 36.74%，反馈配额为 41.96%，固定均分为 42.45%。"></a>
           <a class="enlarge" href="media/effects.png?v=2"><img src="media/effects.png?v=2" loading="lazy" width="1440" height="1040" alt="反馈配额相对同池随机的末轮差值。含字母页增加 13.98 个百分点，数字页减少 3.55 个百分点。两类各半时增加 5.22 个百分点，按四比一加权时减少 0.04 个百分点。"></a>
         </div>
-        <figcaption><strong>图 4　选样策略与题型比例。</strong> 48 页独立测试，16 对随机种子。预测 bbox 与参考 bbox 的交并比至少为 0.5 且整串文字正确，才算命中。线段表示差值的配对 95% 置信区间。4∶1 结果仅对同一批预测重新加权。</figcaption>
+        <figcaption><strong>图 5　选样策略与题型比例。</strong> 48 页独立测试，16 对随机种子。预测 bbox 与参考 bbox 的交并比至少为 0.5 且整串文字正确，才算命中。线段表示差值的配对 95% 置信区间。4∶1 结果仅对同一批预测重新加权。</figcaption>
       </figure>
       <div class="narrow findings">
         <p>三轮共新增 18 页。同池随机平均选入 2.56 张含字母页，固定均分选入 9 张，反馈配额平均选入 11.56 张。<a href="demo.html#quota">查看 16 组实际选样记录 ↗</a></p>
@@ -291,7 +299,7 @@
             <img id="swap-chart" src="media/swap-balanced.png" loading="lazy" width="1440" height="820" alt="两类各半时，检测端平均贡献 0.41 个百分点，识别端贡献 4.81 个百分点。">
           </a>
         </div>
-        <figcaption><strong>图 5　组件互换实验。</strong> 在同一种子下交叉配对两组模型。横向读表，只换识别器。纵向读表，只换 bbox。图中圆点为两种替换顺序的平均贡献，横线为配对 95% 置信区间。</figcaption>
+        <figcaption><strong>图 6　组件互换实验。</strong> 在同一种子下交叉配对两组模型。横向读表，只换识别器。纵向读表，只换 bbox。图中圆点为两种替换顺序的平均贡献，横线为配对 95% 置信区间。</figcaption>
       </figure>
       <div class="narrow">
         <p class="takeaway" id="swap-finding" aria-live="polite"></p>

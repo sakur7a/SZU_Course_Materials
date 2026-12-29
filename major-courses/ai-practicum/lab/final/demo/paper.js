@@ -90,7 +90,7 @@
     const stops = [
       ['home'], ['abstract'], ['loop', '#loop .enlarge'], ['loop-video', '.movie'],
       ['pipeline', '#pipeline .enlarge'], ['sampling'], ['sampling-comparison'],
-      ['training-plan'], ['metrics'], ['results-plot', '#results-plot .charts'],
+      ['training-plan'], ['metrics'], ['strategy-results', '#strategy-results'], ['results-plot', '#results-plot .charts'],
       ['attribution'], ['compact'], ['release', '.acceptance']
     ];
     const current = () => stops.findIndex(([id]) => id === location.hash.slice(1));
