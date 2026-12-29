@@ -7,18 +7,7 @@ import numpy as np
 from collections import Counter,defaultdict
 D=Path(__file__).resolve().parent
 def read(p):return json.loads(p.read_bytes())
-# Original receipts retain the pre-redaction SHA256 identifiers.
-# Check each redacted file against its new digest before resolving its original identifier.
-_public=json.loads((D/'public_digests.json').read_bytes()) if (D/'public_digests.json').exists() else {}
-def sha(p):
-    actual=hashlib.sha256(p.read_bytes()).hexdigest()
-    if not _public:return actual
-    try: name=p.resolve().relative_to(D.parents[1]).as_posix()
-    except ValueError:return actual
-    if name not in _public:return actual
-    record=_public[name]
-    if actual!=record['public']:raise ValueError('Public copy modified: '+name)
-    return record['original']
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def dig(x):return hashlib.sha256(json.dumps(x,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
 def write(p,x):
     p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(x,ensure_ascii=False,indent=1,allow_nan=False)+'\n',encoding='utf8')
@@ -107,4 +96,3 @@ if __name__=='__main__':
         assert all(abs(m[k]-q['test'][k])<1e-10 for k in ('f1','map50','tp','miss','wrong','extra'))
         assert abs(m['ocr']-q['test']['ocr_accuracy'])<1e-10
         print(name,round(m['f1']*100,4))
-

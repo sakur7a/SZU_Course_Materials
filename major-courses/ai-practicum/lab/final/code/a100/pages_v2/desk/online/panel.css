@@ -1,0 +1,17 @@
+#training{margin-top:16px;margin-bottom:28px}
+#jobState{font-size:13px;background:#e5f3ee;color:#096452;border-radius:5px;padding:3px 9px;font-weight:600}
+#training[data-state=failed] #jobState,#training[data-state=rejected] #jobState{background:#fff1df;color:#943f17}
+#jobMessage{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+#progress{width:100%;height:10px;accent-color:#067667;display:block;margin:11px 0}
+.milestones{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.milestones span{font-size:13px;padding:4px 10px;background:#f3f5f4;color:#556b6a;border-radius:5px}
+.milestones .done{background:#e5f3ee;color:#096452}.milestones .current{background:#163d3b;color:white}
+#measurements{overflow:auto}
+#measurements table{width:100%;font-size:14px;min-width:590px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#measurements th,#measurements td{padding:7px;text-align:right;border-bottom:1px solid var(--line)}
+#measurements th:first-child,#measurements td:first-child{text-align:left}
+#measurements h3{font-size:14px;color:#075b52;margin:14px 0 3px}
+#training[hidden]{display:none}
+@media(max-width:640px){#train{width:100%}#jobMeta{overflow-wrap:anywhere}.milestones span{font-size:12px;padding:2px 6px}}
+
+#measurements td.ok{color:#046854;font-weight:600}#measurements td.miss{color:#98521e}#training[data-state=published] #jobMessage{color:#046854}#training[data-state=failed] #jobMessage{color:#9c3021}

@@ -45,8 +45,16 @@ def gate(candidate,current):
             raise ValueError('Deployment requires complete validation metrics with no failed/missing pages')
         import math
         if metrics.get("pages")!=30 or metrics.get("gt")!=240 or not all(
-            math.isfinite(metrics[k]) and 0 <= metrics[k] <= 1 for k in ("map50","ocr_accuracy")):
+            isinstance(metrics.get(k),(int,float)) and math.isfinite(metrics[k]) and 0 <= metrics[k] <= 1 for k in ("map50","ocr_accuracy","f1")):
             raise ValueError("Invalid validation coverage or metrics")
+        if not metrics.get('device') or not metrics.get('summary'):
+            raise ValueError('Missing device or validation set identity')
+        if all(k in metrics for k in ('tp','wrong','miss','extra','pred')):
+            tp,wrong,miss,extra,pred=(metrics[k] for k in ('tp','wrong','miss','extra','pred'))
+            if any(type(q) is not int or q<0 for q in (tp,wrong,miss,extra,pred)) or tp+wrong+miss!=metrics['gt'] or tp+wrong+extra!=pred:
+                raise ValueError('Validation counts do not reconcile')
+            if abs(metrics['f1']-2*tp/(metrics['gt']+pred))>1e-8 or abs(metrics['ocr_accuracy']-tp/max(1,tp+wrong))>1e-8:
+                raise ValueError('Metrics do not match validation counts')
         if not (0 < metrics["latency_p95_ms"] < float("inf")):
             raise ValueError("Invalid P95")
     if current:
@@ -54,6 +62,7 @@ def gate(candidate,current):
             raise ValueError('Deployment gate requires a matched benchmark environment')
         for metric in ['map50','ocr_accuracy']:
             if candidate[metric]<current[metric]: raise ValueError(f'Validation regression: {metric}')
+        if candidate['f1']<current['f1']: raise ValueError('Validation regression: whole-page F1')
         if candidate['latency_p95_ms']>current['latency_p95_ms']*1.2: raise ValueError('P95 latency exceeds 1.2x gate')
 
 
@@ -83,6 +92,10 @@ def create_app(root=None,pipeline_factory=None,ls_factory=None,mount_gradio=Fals
 
     def validation(version):
         return registry(version)["validation"]
+
+    def release_pair(version,current):
+        if hasattr(app.state,'metric_pair'):return app.state.metric_pair(version,current)
+        return validation(version),validation(current) if current else None
 
     @app.get('/releases')
     def releases():
@@ -120,7 +133,8 @@ def create_app(root=None,pipeline_factory=None,ls_factory=None,mount_gradio=Fals
                 image=ImageOps.exif_transpose(original).convert('RGB')
         except (UnidentifiedImageError,OSError,Image.DecompressionBombError): raise HTTPException(422,'Unreadable image')
         image_id=hashlib.sha256(raw).hexdigest()
-        if image_id in read(STATE/'holdout.json'):
+        from .isolation import protected
+        if protected(image_id,image):
             raise HTTPException(409,'此页已锁定为验证或测试样本，禁止进入反馈池。')
         original_path=root/'originals'/image_id;original_path.parent.mkdir(parents=True,exist_ok=True)
         if not original_path.exists(): original_path.write_bytes(raw)
@@ -157,11 +171,12 @@ def create_app(root=None,pipeline_factory=None,ls_factory=None,mount_gradio=Fals
     def setup(): return {'model_version':store.active_version() or 'unavailable'}
 
     @app.post('/webhook')
-    def webhook(): return {'status':'received','training':'manual matrix command only'}
+    def webhook(): return {'status':'received','training':'manual trigger from local review UI'}
 
     @app.post('/feedback')
     def feedback(payload:Feedback):
-        value=store.feedback(payload.prediction_id,payload.model_dump(exclude={'prediction_id'}))
+        with lock:
+            value=store.feedback(payload.prediction_id,payload.model_dump(exclude={'prediction_id'}))
         # Synchronous delivery is intentional for the small demo; a failed LS stays in the retry queue.
         try:
             result=ls_factory().drain(store,os.environ.get('WORKSHEET_PUBLIC_URL','http://127.0.0.1:8090'))
@@ -183,8 +198,9 @@ def create_app(root=None,pipeline_factory=None,ls_factory=None,mount_gradio=Fals
         try:
             with lock:
                 current=store.active_version()
-                gate(validation(payload.model_version),validation(current) if current and current!='official-paddleocr-cold-start' else None)
-                candidate=load(payload.model_version);candidate.health()
+                gate(*release_pair(payload.model_version,current))
+                candidate=load(payload.model_version)
+                if not candidate.health():raise RuntimeError('Candidate health check failed')
                 store.activate(payload.model_version)
                 active.update(version=payload.model_version,pipeline=candidate)
             return {'model_version':payload.model_version,'status':'active'}
@@ -194,7 +210,8 @@ def create_app(root=None,pipeline_factory=None,ls_factory=None,mount_gradio=Fals
     def rollback():
         try:
             with lock:
-                previous=store.previous_version();candidate=load(previous);candidate.health()
+                previous=store.previous_version();candidate=load(previous)
+                if not candidate.health():raise RuntimeError('Rollback health check failed')
                 store.activate(previous,'rollback');active.update(version=previous,pipeline=candidate)
             return {'model_version':previous,'status':'rolled_back'}
         except (ValueError,OSError,RuntimeError) as e: raise HTTPException(409,str(e))
@@ -221,4 +238,21 @@ def create_app(root=None,pipeline_factory=None,ls_factory=None,mount_gradio=Fals
             db.execute('UPDATE annotation_sessions SET elapsed=?,annotation=? WHERE id=?',(elapsed,json.dumps(data['annotation']),data['session_id']))
         return {'elapsed_seconds':elapsed,'note':'Measured wall time includes idle time; independently review annotation quality.'}
 
+    def auto_publish(version,expected,sequence):
+        candidate=load(version)
+        if not candidate.health():raise RuntimeError('候选模型健康检查失败')
+        with lock:
+            with store.connect() as db:
+                db.execute('BEGIN IMMEDIATE')
+                row=db.execute('SELECT id,model_version FROM deployments ORDER BY id DESC LIMIT 1').fetchone()
+                if not row or tuple(row)!=(sequence,expected):
+                    raise ValueError('训练期间部署记录已改变，已取消自动切换')
+                after,before=release_pair(version,expected)
+                gate(after,before)
+                if after['f1']<=before['f1']:raise ValueError('F1 未提高')
+                from .common import now
+                db.execute('INSERT INTO deployments(model_version,created,action) VALUES(?,?,?)',(version,now(),'auto'))
+            active.update(version=version,pipeline=candidate)
+    app.state.auto_publish=auto_publish
+    app.state.deploy_lock=lock
     return app

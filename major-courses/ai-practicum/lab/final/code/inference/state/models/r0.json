@@ -1,0 +1,47 @@
+{
+  "version": "r0",
+  "model_id": "0e97674869fe671f5c3c2f383ded8781e80a043d8d119b98f9b7a98f044221d3",
+  "dataset_id": "3d353492353febc915fbfcc027864f162172d7f07837b6afb31c005de574024a",
+  "detector": {
+    "path": "assets/r0/detector.pt",
+    "sha256": "3f92fe26afe209ae6bcd57183a6ce5015e87850190cd0884fdf24c077a1cb7f7"
+  },
+  "recognizer": {
+    "path": "assets/r0/inference.pdiparams",
+    "sha256": "e682f4d31ee10619e4e00b767e55dafa956079f02f2c3ebba4f07a2ed9191ee2"
+  },
+  "graph": "ab7109a4993a1e929e97f6b4443453420f2ae98564879ceb22afc26b089ab5dc",
+  "config": {
+    "path": "assets/r0/training.yml",
+    "sha256": "3cea1c42db510f0456b7554af6048cf95904b269cb5a6f346cbea9b146dd3a9a"
+  },
+  "dictionary": {
+    "path": "assets/ppocrv5_dict.txt",
+    "sha256": "d1979e9f794c464c0d2e0b70a7fe14dd978e9dc644c0e71f14158cdf8342af1b"
+  },
+  "threshold": 0.3,
+  "validation": {
+    "tp": 53,
+    "wrong": 157,
+    "miss": 30,
+    "extra": 37,
+    "gt": 240,
+    "pred": 247,
+    "map50": 0.938096799892582,
+    "ocr": 0.2523809523809524,
+    "f1": 0.21765913757700206,
+    "p50": 3107.637201000216,
+    "p95": 4315.32684869976,
+    "pages": 30,
+    "ocr_accuracy": 0.2523809523809524,
+    "latency_p95_ms": 4315.32684869976,
+    "split": "val",
+    "device": "WSL CPU oneDNN | single-page",
+    "summary": "efb5957255c235b7ad865c4e0f3aa0e4535247e40e1022dff1c96ed30f2372a0",
+    "coverage": {
+      "missing_pages": []
+    },
+    "failed_pages": 0
+  },
+  "id": "ac94fb66c421c3728f4d44be058076e98c1da6e89202ec2417753e897666246c"
+}

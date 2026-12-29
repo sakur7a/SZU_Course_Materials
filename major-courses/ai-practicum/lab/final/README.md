@@ -2,25 +2,31 @@
 
 从 30 页、240 题冷启动。YOLO26n 定位算式，PP-OCRv5 Server 转写，Label Studio 接收异常页面并导出修订。每轮更新两个模型，通过验证后成对切换版本。
 
-[核心源码](code/a100/pages_v2/) · [训练入口](code/a100/server/code/trial.py) · [实验账本](results/) · [演示样页](samples/) · [实验图表](figures/) · [文件校验](SHA256SUMS.txt)
+[推理入口](code/inference/run.py) · [训练与选样](code/a100/pages_v2/) · [发布与回滚](code/a100/pages_v2/desk/online/) · [实验账本](results/) · [演示样页](samples/) · [图表](figures/) · [SHA-256 校验](SHA256SUMS.txt)
 
-| 下载 | 内容 |
-| --- | --- |
-| [实验复现包](https://github.com/sakur7a/SZU_Course_Materials/releases/download/ai-practicum-final-20261215/worksheet_experiments.zip) | 训练和评估源码、配置、逐页预测、版本记录、标注回流证据与统计图表 |
-| [离线模型包](https://github.com/sakur7a/SZU_Course_Materials/releases/download/ai-practicum-final-20261215/worksheet_models.zip) | 冷启动、直接挑错与反馈配额三套模型，CPU 推理、审校网页与标注配置 |
+## 下载与运行
 
-## 快速运行
+- **[最终代码与四版模型](https://github.com/sakur7a/SZU_Course_Materials/releases/download/ai-practicum-final-20261215/worksheet_final.zip)**（约 755 MiB）。含推理、审校与训练源码、检测和识别权重、配置及示例页。只运行识别时下载这一个包即可。
+- [实验复现包](https://github.com/sakur7a/SZU_Course_Materials/releases/download/ai-practicum-final-20261215/worksheet_evidence.zip)（约 73 MiB）。含逐页预测、实验配置、版本记录、标注回流证据及原实验的统计复算脚本。请与模型包分目录解压。
 
-将两个压缩包分别解压到独立目录。仓库内展示源码和结果，完整的预测文件和模型权重在上方下载包中。
-
-在模型包中使用 Linux 或 WSL 的独立 Python 3.10 环境。已有 Torch 或 Paddle 环境时先核对依赖版本。
+完整解压模型包后，在解压根目录使用 Linux 或 WSL 的 Python 3.10 独立环境。仓库中的 [推理源码](code/inference/) 便于浏览，运行所需的 `assets/` 和 `pinned/` 随模型包提供。
 
 ~~~bash
-python -m pip install -r native-requirements.txt
-python native.py --check
+python -m pip install -r requirements.txt
+python run.py --check
+python run.py --image state/candidate.jpg --version live-462cfb5ebd3b
 ~~~
 
-命令会依次打印三个版本的预测框、转写与分数。要演示反馈回流，请按模型包内的使用说明配置独立的本机 Label Studio 项目。用第 3 张样页识别时，可以检查字母 D 是否被读成数字 0。请按实际输出选择错误类型。
+自检依次打印四个版本的预测框、转写和置信度。检测框数不等于答对题数。单图测试可替换为自己的整页图片。
+
+| 版本 | 用途 |
+| --- | --- |
+| `r0` | 30 页冷启动 |
+| `r3-feedback` | 高错页优先，第三轮 |
+| `r3-quota` | 反馈配额，第三轮，现场识别示例使用此版 |
+| `live-462cfb5ebd3b` | 最终发布版，复用反馈配额版检测器，增加重复框过滤并更新识别器 |
+
+离线推理无需标注平台账号。网页审校需独立配置 Label Studio，详见[运行说明](code/inference/README.md)。网页比较前三个版本，最终发布版使用上面的单图命令。训练和现场演示源码依赖额外的数据、服务与运行环境。
 
 ## 复核实验
 

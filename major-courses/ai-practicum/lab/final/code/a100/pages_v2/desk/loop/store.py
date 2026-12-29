@@ -56,7 +56,7 @@ class Store:
             inserted=db.execute('INSERT OR IGNORE INTO feedback VALUES(?,?,?,?)',(event_id,prediction_id,json.dumps(payload),now())).rowcount
             if not payload['correct']:
                 db.execute('INSERT OR IGNORE INTO queue(image_id,prediction_id) VALUES(?,?)',(prediction['image_id'],prediction_id))
-                # A new error after completion creates a new review need, reusing the existing LS task.
+                # A new error after completion creates a new review need, using the next LS task generation.
                 if inserted:
                     db.execute("UPDATE queue SET status='pending',error=NULL,task_id=NULL,generation=generation+1,prediction_id=? WHERE image_id=? AND status='completed'",(prediction_id,prediction['image_id']))
                     db.execute("UPDATE queue SET status='pending' WHERE image_id=? AND status='awaiting_annotation'",(prediction['image_id'],))

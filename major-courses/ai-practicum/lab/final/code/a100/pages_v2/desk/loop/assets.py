@@ -11,7 +11,12 @@ def snapshot(client,store,root):
     output.mkdir(exist_ok=True)
     stage=Path(tempfile.mkdtemp(dir=output,prefix="staging-"))
     try:
-        parsed=client.export(stage)
+        # An image may have several generations in the external project.
+        # Use only the active task. Keep superseded tasks in the raw archive.
+        from .isolation import protected
+        with store.connect() as db:
+            active={q['image_id']:dict(q) for q in db.execute('SELECT image_id,task_id,generation,status FROM queue')}
+        parsed=client.export(stage,active=active)
         if not parsed: raise HTTPException(409,"暂无已完成的标注。请先在 Label Studio 提交修订。")
         frozen=set(read(STATE/'holdout.json'))
         versions,lines,seen=[],[],set()
@@ -25,6 +30,7 @@ def snapshot(client,store,root):
             seen.add(key)
             with Image.open(record['path']) as im:
                 page=im.convert('RGB')
+            if protected(key,page):raise ValueError('受保护的评估页不能进入训练快照')
             page.save(stage/'yolo/images'/f'{key}.png')
             labels=[]
             crops=[]
@@ -68,4 +74,3 @@ def snapshot(client,store,root):
     finally:
         if stage.exists() and stage.parent.resolve()==output.resolve() and stage.name.startswith("staging-"):
             shutil.rmtree(stage)
-

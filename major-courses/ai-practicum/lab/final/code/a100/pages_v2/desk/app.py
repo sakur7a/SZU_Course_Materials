@@ -1,4 +1,4 @@
-"""Launch a local-only whole-page review service. Browser and API live on Windows, CPU inference is held in WSL."""
+"""Launch a local-only whole-page review service. Browser and API live on Windows, inference runs on labserver GPU 0."""
 import sys,os,atexit,io,subprocess,socket,time,json,threading,base64,webbrowser
 from pathlib import Path
 D=Path(__file__).resolve().parent;R=D/'runtime';R.mkdir(exist_ok=True);E=D.parents[2]
@@ -39,34 +39,50 @@ def studio():
     assert ls.request('GET',f'/api/projects/{ls.project}/')['title']==name
     os.environ['LABEL_STUDIO_PROJECT']=str(ls.project)
     return lambda:LabelStudio(url=T,token=tok,project=ls.project)
-def linux(p):return '/mnt/'+p.drive[0].lower()+'/'+p.as_posix()[3:]
+from online.control import BASE,SSH
+GPUCMD='set -e; umask 077; cd '+BASE+'; source env.sh; cd pages_v2; export CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=0 WORKSHEET_GPU=0 YOLO_OFFLINE=True FLAGS_allocator_strategy=auto_growth; exec python -u live_service/serve_gpu.py'
 class Worker:
     def __init__(self):
         self.lock=threading.RLock();self.child=None
     def read(self):
         while True:
-            r=self.child.stdout.readline()
-            if not r:raise RuntimeError('本地推理进程已退出，请检查 runtime/worker.log')
-            if r.startswith('@'):return json.loads(r[1:])
+            line=self.child.stdout.readline()
+            if not line:raise RuntimeError('labserver 推理连接已断开')
+            if line.startswith('@'):return json.loads(line[1:])
     def start(self):
-        with self.lock:
-            if not self.child or self.child.poll() is not None:
-                with (R/'worker.log').open('ab') as log:
-                    self.child=subprocess.Popen(['wsl.exe','-d','Ubuntu-22.04','--',linux(E/'runtime_env/bin/python'),'-u',linux(D/'cpu.py'),'worker'],
-                      creationflags=subprocess.CREATE_NO_WINDOW,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=log,encoding='utf8',errors='replace')
-                assert self.read()=='ready'
+        if not self.child or self.child.poll() is not None:
+            with (R/'gpu_worker.log').open('ab') as log:
+                self.child=subprocess.Popen(['ssh',*SSH,'labserver',GPUCMD],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=log,creationflags=subprocess.CREATE_NO_WINDOW,encoding='utf8',errors='replace')
+            if self.read()!='ready':raise RuntimeError('GPU 服务未就绪')
     def run(self,version,im=None):
+        meta=registry(version)
+        if version.startswith('live-'):ocr=meta['source_model']
+        elif version=='r0':ocr='4ca070b2f8b675795658e1a660dd3fd387a0e562632439b736eb2183b194ea2e'
+        else:ocr=read(D/'assets'/version/'export.json')['source_model']
+        q={'version':version,'det':meta['detector']['sha256'],'ocr':ocr}
+        if im is not None:
+            sink=io.BytesIO();im.save(sink,format='PNG');q['data']=base64.b64encode(sink.getvalue()).decode('ascii')
         with self.lock:
-            self.start();q={'version':version}
-            if im is not None:
-                sink=io.BytesIO();im.save(sink,format='PNG');q['data']=base64.b64encode(sink.getvalue()).decode('ascii')
-            self.child.stdin.write(json.dumps(q)+'\n');self.child.stdin.flush();reply=self.read()
-            if reply.get('error'):raise RuntimeError(reply['error'])
-            return reply['regions']
+            for attempt in range(2):
+                try:
+                    self.start()
+                    self.child.stdin.write(json.dumps(q)+'\n');self.child.stdin.flush()
+                    reply=self.read()
+                    if 'error' in reply:raise RuntimeError(reply['error'])
+                    if reply['device']!=0 or reply['version']!=version:raise RuntimeError('服务器返回的版本或 GPU 不一致')
+                    reply.update(checked_at=time.time(),health_check=im is None)
+                    write(R/'gpu_inference.json',{k:v for k,v in reply.items() if k!='regions'})
+                    return reply['regions']
+                except (OSError,RuntimeError):
+                    self.close()
+                    if attempt:raise
     def close(self):
-        if self.child and self.child.poll() is None:self.child.stdin.close()
+        if self.child:
+            try:self.child.stdin.close()
+            except OSError:pass
+            self.child=None
 worker=Worker();atexit.register(worker.close)
-class Cpu:
+class Gpu:
     def __init__(self,v):
         meta=registry(v)
         self.model_version=v;self.release=meta['id']
@@ -81,17 +97,22 @@ def run():
         assert s.get(P+'/desk-id',timeout=10).json().get('kind')=='szu-sheet-v2'
         if open_ui:webbrowser.open(P)
         return
-    ls_factory=studio();app=create_app(root=R,pipeline_factory=Cpu,ls_factory=ls_factory)
+    ls_factory=studio();app=create_app(root=R,pipeline_factory=Gpu,ls_factory=ls_factory)
     @app.get('/desk-id')
     def status():return {'kind':'szu-sheet-v2'}
+    from online.control import install
+    install(app,ls_factory,app.state.auto_publish,app.state.deploy_lock)
     @app.get('/number-sheet')
     def numbers():return FileResponse(D/'state/numbers.jpg')
     init=Store(R)
     if not init.active_version():
         from loop.service import gate
         gate(registry('r0')['validation'],None)
-        Cpu('r0').health();init.activate('r0')
-    else:Cpu(init.active_version()).health()
+        Gpu('r0').health();init.activate('r0')
+    @app.get('/compute')
+    def compute():
+        f=R/'gpu_inference.json'
+        return dict(server='labserver',device=0,last=read(f) if f.exists() else None)
     if open_ui:threading.Timer(1.2,lambda:webbrowser.open(P)).start()
     uvicorn.run(app,host='127.0.0.1',port=18320,workers=1,log_level='warning')
 if __name__=='__main__':run()

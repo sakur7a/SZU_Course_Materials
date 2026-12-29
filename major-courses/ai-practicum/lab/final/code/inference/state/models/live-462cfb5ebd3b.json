@@ -1,0 +1,26 @@
+{
+  "version": "live-462cfb5ebd3b",
+  "model_id": "58ed117dc2d96782593d3c544ff4bba9410d89507546d0334ee289c1a4558d7c",
+  "dataset_id": "9fdb72f2a0a242121295202e1adc344bdcc508d2071f4743229ec6a7778874e1",
+  "detector": {
+    "path": "assets/r3-quota/detector.pt",
+    "sha256": "779a9d569dc49c6fb176a6fca796ddfab4a7008fff26d663d74a28a4e23e437f"
+  },
+  "recognizer": {
+    "path": "assets/live-462cfb5ebd3b/inference.pdiparams",
+    "sha256": "e6f5860fe7e417278b28e2fe1fc04201e1458d30d80608e04dec48ba93bef850"
+  },
+  "graph": "ab7109a4993a1e929e97f6b4443453420f2ae98564879ceb22afc26b089ab5dc",
+  "config": {
+    "path": "assets/live-462cfb5ebd3b/training.yml",
+    "sha256": "e1f39cda9b66f1a9dd12d478d873c7d236c0357656321046990330049e555f43"
+  },
+  "dictionary": {
+    "path": "assets/ppocrv5_dict.txt",
+    "sha256": "d1979e9f794c464c0d2e0b70a7fe14dd978e9dc644c0e71f14158cdf8342af1b"
+  },
+  "threshold": 0.4,
+  "nms_iou": 0.8,
+  "overlap_sha": "b3ad7e62a055653a423f45ab0f2f321d054163ffcd0d147febffa0dda7b94e19",
+  "id": "6f2fca4d94bcd7ad9f382d47fdbc1c8c073a7e7fe1e3257ba730051582fa365e"
+}

@@ -15,13 +15,30 @@ main{padding-block:22px}nav{margin-bottom:15px}.small,small{font-size:13px;color
 form .row{gap:7px;margin:12px 0}form label{cursor:pointer;font-size:14px;display:inline-flex;align-items:center;gap:4px}input{accent-color:var(--green)}textarea{width:100%;resize:vertical;cursor:text;min-height:58px;font-size:14px}form button{width:100%}
 #message{min-height:23px;font-size:14px;color:#136354;overflow-wrap:anywhere;margin-top:9px}#message.error{color:#a73415}#queue{margin-top:16px}#queue b{font:600 21px Consolas}a{color:#086659;text-underline-offset:3px}summary{cursor:pointer}details{margin-top:13px}details[open] summary{margin-bottom:10px}.dot{color:#a8b6b1}#status{font-size:14px}#name{overflow-wrap:anywhere;max-width:100%}
 @media(max-width:850px){.grid{grid-template-columns:1fr}header>div,main{padding-inline:14px}main{padding-top:16px}.inner{padding:13px}nav .right{margin-left:0}nav #name{flex:1 0 54%}nav h1{flex:0 0 auto}nav,.row{gap:8px}.paper{height:auto;min-height:220px;padding:12px}.results{max-height:315px}#page{max-height:70vh}.box span{font-size:10px;top:-13px}header small{display:none}h1{font-size:19px}header b{font-size:20px}#queue .right{margin-left:0}}
+#training{margin-top:16px;margin-bottom:28px}
+#jobState{font-size:13px;background:#e5f3ee;color:#096452;border-radius:5px;padding:3px 9px;font-weight:600}
+#training[data-state=failed] #jobState,#training[data-state=rejected] #jobState{background:#fff1df;color:#943f17}
+#jobMessage{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+#progress{width:100%;height:10px;accent-color:#067667;display:block;margin:11px 0}
+.milestones{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.milestones span{font-size:13px;padding:4px 10px;background:#f3f5f4;color:#556b6a;border-radius:5px}
+.milestones .done{background:#e5f3ee;color:#096452}.milestones .current{background:#163d3b;color:white}
+#measurements{overflow:auto}
+#measurements table{width:100%;font-size:14px;min-width:590px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#measurements th,#measurements td{padding:7px;text-align:right;border-bottom:1px solid var(--line)}
+#measurements th:first-child,#measurements td:first-child{text-align:left}
+#measurements h3{font-size:14px;color:#075b52;margin:14px 0 3px}
+#training[hidden]{display:none}
+@media(max-width:640px){#train{width:100%}#jobMeta{overflow-wrap:anywhere}.milestones span{font-size:12px;padding:2px 6px}}
+
+#measurements td.ok{color:#046854;font-weight:600}#measurements td.miss{color:#98521e}#training[data-state=published] #jobMessage{color:#046854}#training[data-state=failed] #jobMessage{color:#9c3021}
 </style></head><body>
 <header><div><svg viewBox="0 0 36 36" stroke="currentColor" stroke-width="2.2" fill="none" aria-hidden="true"><path d="M4 12V4h8m12 0h8v8m0 12v8h-8m-12 0H4v-8M10 14h15m-15 7h7"/><path d="m20 24 3 3 6-8" stroke="#61e4b4"/></svg><b>纸上</b><span>整页作业审校台</span><small>数字算式与含字母表达式</small><span class="right" id="status">正在连接</span></div></header>
 <main><nav><h1>作业识别</h1><span id="name" class="small"></span>
 <button class="right" id="sample">含字母示例</button><button id="numbers">数字示例</button><button id="upload">选择图片</button><input hidden id="file" type="file" accept="image/jpeg,image/png,image/webp"><button id="run" class="primary" disabled>开始识别</button></nav>
 <div class="grid"><section class="panel"><div class="inner row rule"><h2>原图与检测框</h2><span id="shape" class="small"></span><label class="right"><input id="show" type="checkbox" checked> 显示框</label></div>
 <div class="paper"><div id="sheet"><img id="page" alt="待审校的作业页"><div id="overlay"></div></div></div>
-<div class="inner small" id="hint">仅上传已获授权且去除姓名、学号的图片。原图和预测会保存在本机。</div></section>
+<div class="inner small" id="hint">识别图会经 SSH 发送至 labserver 的 GPU 0。只上传获准且已脱敏的图片，原图与预测在本机留档。</div></section>
 <section class="panel"><div class="inner row rule"><h2>识别结果 <span id="count" class="num"></span></h2><span class="small right">文字置信度</span></div><div id="list" class="results rule"><div class="inner small">点击“开始识别”查看逐框结果。</div></div>
 <form class="inner" id="review"><h2>审校反馈</h2>
 <div class="row"><label><input type="radio" name="judgment" value="ok" required> 整页正确</label><label><input type="radio" name="judgment" value="bad"> 有误</label></div>
@@ -29,6 +46,16 @@ form .row{gap:7px;margin:12px 0}form label{cursor:pointer;font-size:14px;display
 <button id="send" class="primary" disabled>提交反馈</button><div role="status" aria-live="polite" id="message"></div></form></section></div>
 <section id="queue" class="panel inner"><div class="row"><h2>回流队列</h2><span>待标注 <b id="awaiting_annotation">0</b></span><span>待发送 <b id="pending">0</b></span><span>失败 <b id="failed">0</b></span><span>已导出 <b id="completed">0</b></span><a class="right" id="ls" target="_blank" rel="noreferrer">打开 Label Studio ↗</a><button id="sync">重试回流</button><button id="export">导出已审校数据</button></div><div id="notice" role="status" class="small"></div>
 <details><summary>部署与回滚</summary><div class="row"><select id="versions" aria-label="模型版本"></select><button id="deploy">校验并切换</button><button id="rollback">回滚上一版</button><span class="small">切换后需重新识别。部署校验只读取冻结的验证集指标。</span></div></details></section>
+<section class="panel inner" id="training" hidden>
+<div class="row"><h2>增量训练</h2><span id="jobState">就绪</span><small>labserver · A100 · GPU 0</small><button class="primary right" id="train">一键训练并自动发布</button></div>
+<div class="small" style="margin:6px 0">将已审校的新增或修改页同步到 labserver。请确认图片已脱敏。训练期间可继续识别，未通过验证会保留当前版本。</div>
+<div class="row"><span id="jobMessage" role="status" aria-live="polite"></span><b id="pct" class="right"></b></div>
+<progress id="progress" max="100" value="0" aria-label="训练进度"></progress>
+<div class="milestones" id="steps"></div>
+<div id="jobMeta" class="small"></div>
+<div id="measurements"></div>
+<details><summary>自动发布条件</summary><p class="small">使用完整的 30 页、240 题验证集。A100 分别验证双模型更新和单组件更新，选择达到要求且整页 F1 最高的候选。候选先按 IoU ≥ 0.8 去除重复框，旧权重仅去重的结果单列为对照，不参与发布。仅使用 A100 同次测量的结果进行准入，检测 mAP@0.5 和文字准确率均不得下降，整页 F1 必须提高，P95 时延不得超过基准的 1.2 倍。健康检查通过后切换。训练期间手动切换版本将取消自动发布。</p></details>
+</section>
 </main><script>
 const $=id=>document.getElementById(id),make=(tag,value,cls)=>{const node=document.createElement(tag);node.textContent=value;if(cls)node.className=cls;return node}
 let input=null, pred=null, idx=-1, active=null, busy=false, uri
@@ -54,4 +81,73 @@ $('review').onchange=()=>{const ok=$('review').judgment.value==='ok';$('edits').
 $('review').onsubmit=e=>{e.preventDefault();act(async()=>{const ok=$('review').judgment.value==='ok',types=ok?[]:new FormData(e.target).getAll('types');if(!ok&&!types.length)throw Error('请选择至少一种错误类型');let text=$('text').value.trim();if(text&&idx>=0&&types.includes('recognition'))text='框 '+(idx+1)+' · '+pred.regions[idx].text+' → '+text;msg('正在保存…');const d=await api('feedback',{prediction_id:pred.prediction_id,correct:ok,error_types:types,corrected_text:ok?'':text});queue(d.queue);msg(ok?'已记录正确反馈。':d.job?.status==='completed'?'此反馈已完成审校导出。':d.job?.status==='awaiting_annotation'?'已关联标注任务 #'+d.job.task_id:'反馈已保存，请重试回流。')})}
 for(const id of ['deploy','rollback','sync','export'])$(id).onclick=()=>act(async()=>{const out=$('notice');out.textContent='正在处理…';const change=['deploy','rollback'].includes(id);const r=await api(change?id:'queue/'+id,id==='deploy'?{model_version:$('versions').value}:{});await health();if(change){reset();out.textContent='当前模型 '+r.model_version}else out.textContent=id==='sync'?'队列已刷新':'数据集 '+r.dataset.slice(0,12)+' · '+r.pages+' 页 · '+r.boxes+' 个检测框 · '+r.crops+' 条转写'},'notice')
 act(async()=>{const r=await api('releases');for(const version of r.versions)$('versions').add(new Option(version,version));$('ls').href='http://127.0.0.1:18191/projects/'+encodeURIComponent(r.project)+'/data';await health();await sample()})
+let jobBusy=false, seenJob=''
+const stages=[['审校导出','snapshot'],['同步','transfer','waiting','prepare'],['YOLO','yolo'],['PP-OCRv5','ocr'],['A100 评估','evaluate','export','review'],['权重核验','gate'],['发布','publish','done']]
+const jobLabels={idle:'就绪',running:'进行中',failed:'失败',interrupted:'已中断',rejected:'未通过准入',published:'发布成功',unchanged:'无需更新'}
+const pct=v=>(100*v).toFixed(2)+'%'
+function verdict(m,b){
+ if(m===b)return '基准'
+ const misses=[]
+ if(m.pages!==30||m.gt!==240)misses.push('验证不完整')
+ if(m.map50<b.map50)misses.push('检测下降')
+ if(m.ocr_accuracy<b.ocr_accuracy)misses.push('文字下降')
+ if(!(m.f1>b.f1))misses.push('F1 未提高')
+ if(m.latency_p95_ms>b.latency_p95_ms*1.2)misses.push('时延超限')
+ return misses.join(' · ')||'通过'
+}
+function drawMetric(heading,rows){
+ const box=$('measurements'),grid=make('table','')
+ box.append(make('h3',heading),grid)
+ const tr=grid.insertRow()
+ for(const label of ['模型','mAP@0.5','文字准确率','整页 F1','P95 / ms','指标校验'])tr.append(make('th',label))
+ for(const [label,m] of rows){
+  const t=grid.insertRow()
+  for(const v of [label,pct(m.map50),pct(m.ocr_accuracy),pct(m.f1),m.latency_p95_ms.toFixed(1)])t.insertCell().textContent=v
+  const cell=t.insertCell();cell.textContent=label==='旧权重仅去重'?'仅作对照':verdict(m,rows[0][1])
+  cell.className=cell.textContent==='通过'?'ok':cell.textContent==='基准'?'':'miss'
+ }
+}
+async function readJob(){
+ const q=await api('training')
+ $('training').hidden=false
+ const running=q.state==='running'
+ $('train').disabled=running||jobBusy; $('train').textContent='一键训练并自动发布'
+ $('jobState').textContent=jobLabels[q.state]||q.state
+ $('training').dataset.state=q.state
+ $('jobMessage').textContent=q.message
+ $('pct').textContent=q.percent+'%'
+ $('progress').value=q.percent
+ const step=stages.findIndex(a=>a.includes(q.stage))
+ $('steps').replaceChildren(...stages.map(([label],i)=>make('span',label,i<step||q.state==='published'?'done':i===step?'current':'')))
+ $('jobMeta').textContent=[q.job,q.parent?'起点 '+q.parent:'',q.added?'本轮 '+q.added+' 页 / '+q.boxes+' 题':'',q.pages?'累计 '+q.pages+' 页 / '+q.labels+' 题':'',q.snapshot?'快照 '+q.snapshot.slice(0,12):'',q.peak?'采样峰值 '+q.peak+' MiB':''].filter(Boolean).join('　·　')
+ const key=[q.job,q.state,q.snapshot,q.stage,Object.keys(q.scores||{}).length].join('/')
+ if(key!==seenJob){
+  $('measurements').replaceChildren()
+
+  if(q.scores)drawMetric('labserver · GPU 0 · 30 页验证集',Object.entries(q.scores).map(([k,m])=>[({parent:'本轮基准','parent-nms':'旧权重仅去重',update:'双模型更新','ocr-only':'仅更新识别器','det-only':'仅更新检测器'})[k]+(k===q.best?' ✓':''),m]))
+  const releases=await api('releases')
+  const prev=active;await health()
+  if(prev&&prev!==active)reset()
+  if(releases.versions.join()!==Array.from($('versions').options).map(a=>a.value).join()){
+    $('versions').replaceChildren(...releases.versions.map(v=>new Option(v,v)));$('versions').value=active
+  }
+  seenJob=key
+ }
+}
+$('train').onclick=async()=>{
+ if(jobBusy)return
+ jobBusy=true;$('train').disabled=true
+ try{
+  const r=await fetch('/training/start',{method:'POST',headers:{'X-Training':'local'}})
+  const result=await r.json()
+  if(!r.ok)throw Error(result.detail||'任务启动失败')
+  seenJob=''
+ }catch(e){$('notice').textContent=e.message}
+ finally{jobBusy=false;await readJob()}
+}
+async function pollJob(){
+ try{await readJob()}catch(e){if(!$('training').hidden)$('jobMessage').textContent='正在重新连接训练服务…'}
+ setTimeout(pollJob,$('training').dataset.state==='running'?2000:7000)
+}
+pollJob()
 </script></body></html>

@@ -1,0 +1,10 @@
+<section class="panel inner" id="training" hidden>
+<div class="row"><h2>增量训练</h2><span id="jobState">就绪</span><small>labserver · A100 · GPU 0</small><button class="primary right" id="train">一键训练并自动发布</button></div>
+<div class="small" style="margin:6px 0">将已审校的新增或修改页同步到 labserver。请确认图片已脱敏。训练期间可继续识别，未通过验证会保留当前版本。</div>
+<div class="row"><span id="jobMessage" role="status" aria-live="polite"></span><b id="pct" class="right"></b></div>
+<progress id="progress" max="100" value="0" aria-label="训练进度"></progress>
+<div class="milestones" id="steps"></div>
+<div id="jobMeta" class="small"></div>
+<div id="measurements"></div>
+<details><summary>自动发布条件</summary><p class="small">使用完整的 30 页、240 题验证集。A100 分别验证双模型更新和单组件更新，选择达到要求且整页 F1 最高的候选。候选先按 IoU ≥ 0.8 去除重复框，旧权重仅去重的结果单列为对照，不参与发布。仅使用 A100 同次测量的结果进行准入，检测 mAP@0.5 和文字准确率均不得下降，整页 F1 必须提高，P95 时延不得超过基准的 1.2 倍。健康检查通过后切换。训练期间手动切换版本将取消自动发布。</p></details>
+</section>

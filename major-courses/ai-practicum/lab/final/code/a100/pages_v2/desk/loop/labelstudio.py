@@ -184,20 +184,27 @@ class LabelStudio:
                     results.append({'image_id':job['image_id'],'status':'failed','error':str(e)})
         return results
 
-    def export(self,output,store=None):
+    def export(self,output,store=None,*,active=None):
         tasks=self.request('GET',f'/api/projects/{self.project}/export',params={'exportType':'JSON','download_all_tasks':'true'})
         output=Path(output)
         write(output/'label_studio_raw.json',tasks,immutable=True)
-        parsed=[];incomplete=[]
+        parsed=[];incomplete=[];superseded=[]
         for task in tasks:
+            key=task['data'].get('image_id') or task['data'].get('external_id','').split(':')[0]
+            if active is not None and key in active:
+                current=active[key]
+                if current['task_id']!=task['id'] or current['status'] not in ('awaiting_annotation','completed'):
+                    superseded.append(task['id']);continue
+                external=task['data'].get('external_id',key)
+                if external not in (key,key+':'+str(current['generation'])):
+                    raise ValueError('当前标注任务的复核代次不匹配')
+
             if not any(not a.get('was_cancelled') for a in task.get('annotations',[])):
                 incomplete.append(task['id']);continue
             parsed.append(parse_annotation(task))
-        write(output/'annotations.json',{'project':self.project,'annotations':parsed,'incomplete_tasks':incomplete},immutable=True)
+        write(output/'annotations.json',{'project':self.project,'annotations':parsed,'incomplete_tasks':incomplete,'excluded_previous_tasks':superseded},immutable=True)
         if store:
             with store.connect() as db:
                 for task in parsed:
                     db.execute("UPDATE queue SET status='completed',error=NULL WHERE task_id=? AND image_id=?",(task['task_id'],task['external_id']))
         return parsed
-
-

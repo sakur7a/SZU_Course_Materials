@@ -1,0 +1,5 @@
+# Model manifests verify the original overlap.py bytes.
+code/**/overlap.py -text whitespace=-blank-at-eof
+code/**/*.sh text eol=lf
+code/**/paddle-bound text eol=lf
+code/**/paddle-python text eol=lf
