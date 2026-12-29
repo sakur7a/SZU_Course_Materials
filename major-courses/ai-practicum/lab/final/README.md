@@ -168,9 +168,10 @@ python -X utf8 robustness.py
 python -m pip install matplotlib==3.9.2 SciencePlots==2.2.2
 python figures/plot_project.py
 python figures/plot_components.py
+python figures/plot_questions.py
 ```
 
-脚本读取 [results/](results/)，更新 [demo/media/](demo/media/) 中的图表和 [study.js](demo/study.js)。组件脚本用四种组合复算平均贡献，置信区间取自已保存的配对统计表。
+[补充对照图](figures/plot_questions.py) 展示题型配平、随机序列和稀疏反馈实验。脚本读取 [results/](results/)，更新 [demo/media/](demo/media/) 中的图表和 [study.js](demo/study.js)。组件脚本用四种组合复算平均贡献，置信区间取自已保存的配对统计表。
 
 ## 代码索引
 

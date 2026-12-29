@@ -38,6 +38,10 @@
     image.alt = button.textContent + '，检测端 ' + signed(det[0]) + '，识别端 ' + signed(ocr[0]) + '，合计 ' + signed(total[0]) + ' 个百分点。';
     put('swap-finding', findings[scope]);
     const [a,b,c,d] = cells;
+    document.querySelectorAll('.paths div span, .paths div strong').forEach((el, index) => {
+      const value = el.querySelector('b') || el.appendChild(document.createElement('b'));
+      value.textContent = pct([a, b, d, a, c, d][index]);
+    });
     function marginal(label, first, second, mean) {
       return label + '  (' + signed(first) + ' 与 ' + signed(second) + ') 的平均值为 ' + signed(mean) + ' 个百分点';
     }

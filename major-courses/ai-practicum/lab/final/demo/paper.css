@@ -337,3 +337,20 @@ details .math-line { margin-block: .35em; color: var(--blue); font-weight: 600 }
   :root { scroll-behavior: auto }
   .button { transition: none }
 }
+
+.supplement, .flow-example { margin: .4em 0 1em }
+.flow-example { padding: 1em; border: 1px solid var(--line); border-radius: 12px; background: white }
+.flow-example div { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: .65em; align-items: center; text-align: center }
+.flow-example div + div { margin-top: .6em }
+.flow-example div :is(span,strong) { padding: .48em .2em; border-radius: 6px; background: #ebf2ff; color: #25498d }
+.flow-example div strong { background: #e2f5ee; color: #086353 }
+.flow-example i { font-style: normal; color: var(--muted) }
+.flow-example b { display: block; font-size: 1.2em }
+.picks div { grid-template-columns: repeat(4,1fr) }
+.picks .letter { background: #fff1da; color: #884606 }
+@media(max-width:700px){
+ .flow-example { padding: .55em }
+ .flow-example div { gap: .25em; font-size: clamp(12px,3.5vw,16px); line-height: 1.55 }
+ .picks div { grid-template-columns: repeat(3,1fr) }
+ .picks div strong { grid-column: 1/-1 }
+}

@@ -12,12 +12,12 @@
   <link rel="preload" href="fonts/bold.woff2?v=6" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/regular.woff2?v=6" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="fonts/serif.css?v=6">
-  <link rel="stylesheet" href="paper.css?v=6">
+  <link rel="stylesheet" href="paper.css?v=7">
   <script defer src="data.js?v=4"></script>
 <script defer src="formulas.js"></script>
   <script defer src="study.js?v=4"></script>
   <script defer src="paper.js?v=8"></script>
-  <script defer src="experiments.js?v=6"></script>
+  <script defer src="experiments.js?v=7"></script>
 </head>
 <body>
 <header id="home">
@@ -140,6 +140,11 @@
       <div class="narrow">
         <details>
           <summary>同一张作业重复上报或再次修订，会发生什么？</summary>
+          <figure class="flow-example">
+            <div><span>同页多次报错</span><i>→</i><span>合并到一个待办</span><i>→</i><strong>整页审校</strong></div>
+            <div><span>审校后再报错</span><i>→</i><span>新建复核任务</span><i>→</i><strong>只导出最新标注</strong></div>
+            <figcaption>同一张作业的两条处理路径。复核期间暂停导出，历史快照保留。</figcaption>
+          </figure>
           <p>系统按预测编号和反馈内容去重，同一页的多个错误合并为一个任务。投递失败时可以重试。已审校的页面再次报错时，系统新建复核任务，完成前暂停导出该页，完成后只采用最新标注。</p>
           <p>每次导出固定图片清单、bbox 和文字。每版模型记录所用数据、父模型、训练配置、两份权重的摘要和检测阈值。回滚时可以恢复同一套配置，也能追查某条修订进入了哪一轮。</p>
         </details>
@@ -198,6 +203,11 @@
         </dl>
         <details>
           <summary>看一次实际选页，为什么报错最多的三页都没入选？</summary>
+          <figure class="flow-example picks">
+            <div><strong>错误数前三</strong><span>040 数字</span><span class="letter">009 含字母</span><span class="letter">012 含字母</span></div>
+            <div><strong>实际抽中</strong><span>008 数字</span><span class="letter">031 含字母</span><span class="letter">044 含字母</span></div>
+            <figcaption>普通版式 · 第一轮。两组都含 1 张数字页、2 张含字母页，具体页号全部不同。</figcaption>
+          </figure>
           <p>以种子 610001 第一轮的普通页为例。错误最多的是 040、009、012，其中 2 页含字母，1 页不含字母。反馈配额组据此从 5 张含字母页里抽到 031、044，从 20 张数字页里抽到 008。入选的三页变了，题型比例仍是 2∶1。</p>
         </details>
         <h3 id="training-plan">选完 6 页后，模型怎么继续训练？</h3>
@@ -244,7 +254,8 @@
       <div class="narrow">
         <details>
           <summary>怎样区分“挑中了难页”和“补足了新题型”？</summary>
-          <p>在 160 页探索测试中，我们做了 12 对实验。第三组照用高错页组每轮选出的题型名额，但在每种版式、题型内重新随机抽页。两组都平均补入 11 张含字母页，而分层随机组平均只补入 4.67 张。</p>
+          <a class="enlarge supplement" href="media/coverage-check.png"><img loading="lazy" src="media/coverage-check.png" alt="第三轮同配额随机比分层随机高 3.23 个百分点，高错页优先比同配额随机低 1.37 个百分点。"></a>
+          <p>在 160 页探索测试中，我们做了 12 对实验。图中的“同配额随机”组沿用高错页组每轮选出的题型名额，但在每种版式、题型内重新随机抽页。两组都平均补入 11 张含字母页，而分层随机组平均只补入 4.67 张。</p>
           <p>第三轮分层随机为 39.89%，直接选高错页为 41.75%，沿用名额后重新抽页为 43.12%。这提示题型覆盖很重要。由于第三组借用了另一组的名额，后续独立确认改由每组自己的上一版模型计算配额。</p>
         </details>
         <p><strong>独立确认时，为什么加入固定均分？</strong> 为了检验补足含字母页是否一定要依靠反馈，后续实验中，反馈配额组按本组上一版模型的错误分布分配名额，同时用<strong>固定均分</strong>替换高错页优先。固定均分不看报错，每轮直接选 3 张数字页和 3 张含字母页，仍保持两种版式各 3 页。</p>
@@ -261,7 +272,9 @@
         <p>在数字页与含字母页各占一半的测试集上，反馈配额策略第三轮的整页 F1 达到 41.96%，较同池随机策略提升 5.22 个百分点，并在 16 组配对实验中胜出 14 组，与固定均分策略的 42.45% 表现接近。进一步分析发现，性能提升主要来自含字母页，其 F1 提高了 13.98 个百分点，而数字页下降了 3.55 个百分点。当按照候选池原有的 4∶1 比例重新加权后，两组整体表现趋于一致。这表明，在有限的标注预算下，针对性地补充薄弱题型能够有效改善模型对稀缺样本的识别能力。</p>
         <details>
           <summary>如果随机组恰好少抽了含字母页，或者用户只上报一部分错误呢？</summary>
-          <p>更换抽样序列后，随机组平均抽到 3.31 张含字母页，反馈配额的领先幅度从 5.22 缩小到 3.29 个百分点。把两次随机结果在每个种子内取平均，反馈配额领先 4.26 个百分点，95% 配对区间为 [+1.83, +6.78]。</p>
+          <a class="enlarge supplement" href="media/feedback-check.png"><img loading="lazy" src="media/feedback-check.png" alt="完整反馈相对两次随机均值领先 4.26 个百分点，仅保留 25% 反馈时相对第二次随机领先 2.36 个百分点。"></a>
+          <p class="note">同一批 48 页、16 对种子。圆点是第三轮平均差值，横线为逐项 95% 配对区间。虚线表示两组持平。</p>
+          <p>更换抽样序列后，随机组三轮选入的含字母页从平均 2.56 张增加到 3.31 张，反馈配额的领先幅度从 5.22 缩小到 3.29 个百分点。把两次随机结果在每个种子内取平均，反馈配额领先 4.26 个百分点，95% 配对区间为 [+1.83, +6.78]。</p>
           <p>每条错误仅以 25% 的概率保留时，反馈组 F1 为 41.02%，比第二次随机高 2.36 个百分点，95% 区间为 [−0.15, +4.95]。区间包含零，真实用户漏报、误报的影响还需要线上数据验证。</p>
           <p>区间来自 10,000 次配对重采样，同时抽取种子和测试页，测试页按版式与题型分层。对同一批结果做补充分析时，不把它们计为新独立测试。</p>
         </details>
@@ -302,6 +315,11 @@
         <p class="takeaway" id="swap-finding" aria-live="polite"></p>
         <details>
           <summary>怎样把总差值拆成两个组件的贡献？</summary>
+          <figure class="flow-example paths">
+            <div><span>随机组</span><i>→</i><span>先换识别器</span><i>→</i><strong>再换检测器</strong></div>
+            <div><span>随机组</span><i>→</i><span>先换检测器</span><i>→</i><strong>再换识别器</strong></div>
+            <figcaption>两条替换路径上的整页 F1，随上方测试口径同步变化。</figcaption>
+          </figure>
           <p>先换识别器和后换识别器，得到的增益略有不同。对这两种顺序取平均，再对检测端做同样的计算。下方数值随测试口径切换，计算使用未舍入的分数。</p>
           <p id="swap-ocr" class="math-line"></p>
           <p id="swap-det" class="math-line"></p>
@@ -329,7 +347,10 @@
       <p class="note">预热 6 页后，按固定顺序逐页计时，包含读图、检测和识别，不含加载模型和网络传输。时延来自这次完整流程的测量，不能把全部提速归因于 FP16 存储。</p>
       <details>
         <summary>两版 F1 相同，逐题结果也一样吗？</summary>
-        <p>两版都输出 475 个 bbox，命中 408 题。逐个比较 bbox 发现两处变化，一题修复，一题退步，恰好抵消。</p>
+        <figure class="flow-example">
+          <div><span>完整版命中 408 题</span><i>→</i><span>修复 1 题<br>退步 1 题</span><i>→</i><strong>轻量版命中 408 题</strong></div>
+          <figcaption>475 个 bbox 中有 473 个转写不变。下表列出仅有的两处变化。</figcaption>
+        </figure>
         <table class="paper-table examples">
           <thead><tr><th scope="col">变化</th><th scope="col">完整版</th><th scope="col">轻量版</th></tr></thead>
           <tbody>
