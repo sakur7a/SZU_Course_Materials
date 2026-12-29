@@ -8,21 +8,28 @@
   font: clamp(19px, 1.7vw, 25px)/1.82 var(--song);
   color: var(--text);
   scroll-behavior: smooth;
-  scroll-padding-top: 16px;
+  scroll-padding-top: 60px;
   -webkit-font-smoothing: antialiased;
 }
 * { box-sizing: border-box }
 #chapter {
-  position: fixed; z-index: 20; top: 12px; right: 16px; pointer-events: none;
-  font: 600 clamp(14px, 1.2vw, 20px)/1.45 var(--song); color: #324e88;
-  background: #fffffff0; padding: .28em .75em; border-radius: 2em;
-  box-shadow: 0 1px 7px #263e7115;
+  position: fixed; z-index: 20; inset: 0 0 auto; display: flex; align-items: center;
+  justify-content: center; gap: 1.2em; height: 52px; padding: 0 2vw;
+  background: #fffffffa; border-bottom: 1px solid var(--line);
+  font: 600 clamp(15px, 1.32vw, 21px)/1.4 var(--song); color: #48536a;
 }
-#read-percent {
-  margin-left: .6em; padding-left: .6em; border-left: 1px solid #cbd6eb;
-  color: var(--blue); font: 600 .96em Arial, sans-serif; font-variant-numeric: tabular-nums;
+#chapter-list {
+  display: flex; justify-content: flex-start; flex-wrap: nowrap; min-width: 0;
+  margin: 0; max-width: none; overflow-x: auto; gap: clamp(14px, 2.2vw, 40px);
+  scrollbar-width: none; height: 100%;
 }
-@media (max-width: 700px) { #chapter { top: 5px; right: 6px; font-size: 13px } }
+#chapter-list a { display: grid; align-items: center; flex: none; color: inherit; text-decoration: none; padding: 3px 0; white-space: nowrap }
+#chapter-list a:hover, #chapter-list a[aria-current] { color: var(--blue) }
+#chapter-list a[aria-current] { box-shadow: inset 0 -3px var(--blue); font-weight: 700 }
+#chapter-list a:focus-visible { outline-offset: -2px }
+#chapter:not([hidden]) + header { padding-top: 100px }
+#read-percent { padding-left: 1em; border-left: 1px solid #cbd6eb; color: var(--blue); font: 600 1em Arial,sans-serif; min-width: 4em; text-align: right }
+@media (max-width: 700px) { #chapter { height: 44px; gap: .6em; padding-inline: 12px; font-size: 14px } }
 @media print { #chapter { display: none } }
 body, h1, h2, h3, p, figure, dl, dd { margin: 0 }
 a { color: var(--blue); text-decoration: none }
@@ -121,8 +128,8 @@ figcaption { padding: 16px 4px 0 }
 .raw-link { white-space: nowrap }
 html.talk { scroll-behavior: auto }
 @media (min-width: 900px) {
-  .talk #loop-video { max-width: min(100%, 166svh) }
-  .talk :is(#loop, #pipeline) > .wide > figure:first-of-type { max-width: 164svh; margin-inline: auto }
+  .talk #loop-video { max-width: min(100%, calc(177svh - 120px)) }
+  .talk :is(#loop, #pipeline) > .wide > figure:first-of-type { max-width: min(164svh, calc(177svh - 120px)); margin-inline: auto }
   .talk #home { min-height: 100svh; display: flex; flex-direction: column; justify-content: center }
   .talk #abstract { display: grid; align-items: center; min-height: 100svh }
   .talk #loop-video .movie { margin-block: 11svh }

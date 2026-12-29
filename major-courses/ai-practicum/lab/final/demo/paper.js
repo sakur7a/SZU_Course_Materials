@@ -65,20 +65,33 @@
   const viewer = byId('viewer');
   const video = byId('recording');
   const chapter = byId('chapter');
-  const chapterName = byId('chapter-name');
+  const list = byId('chapter-list');
   const readPercent = byId('read-percent');
-  const sections = [...document.querySelectorAll('header nav a')].map(link => ({
-    title: link.textContent, section: byId(link.hash.slice(1))
-  }));
+  const menu = document.querySelector('header nav');
+  const sections = [{hash:'#home', textContent:'封面'}, ...menu.querySelectorAll('a')].map(link => {
+    const tab = document.createElement('a');
+    tab.href = link.hash;
+    tab.textContent = link.textContent;
+    list.append(tab);
+    return { tab, section: byId(link.hash.slice(1)) };
+  });
+  menu.hidden = true;
+  let selected;
   function updateChapter() {
-    const current = sections.findLast(item => item.section.getBoundingClientRect().top <= innerHeight * .32);
-    const label = current?.title || '';
     const distance = document.documentElement.scrollHeight - innerHeight;
     const progress = distance > 0 ? Math.min(1, Math.max(0, scrollY / distance)) : 0;
+    const current = progress >= .999 ? sections.at(-1) :
+      sections.findLast(item => item.section.getBoundingClientRect().top <= innerHeight * .32);
     const percent = Math.round(progress * 100) + '%';
-    if (chapterName.textContent !== label) chapterName.textContent = label;
     if (readPercent.textContent !== percent) readPercent.textContent = percent;
-    chapter.hidden = !label || !video.paused;
+    const wasHidden = chapter.hidden;
+    chapter.hidden = !current || !video.paused;
+    if (chapter.hidden || (selected === current && !wasHidden)) return;
+    selected?.tab.removeAttribute('aria-current');
+    selected = current;
+    current.tab.setAttribute('aria-current', 'location');
+    const rect = current.tab.getBoundingClientRect();
+    list.scrollLeft += rect.left + rect.width / 2 - list.getBoundingClientRect().left - list.clientWidth / 2;
   }
   window.addEventListener('scroll', updateChapter, { passive: true });
   window.addEventListener('resize', updateChapter);
@@ -122,10 +135,10 @@
       if (id !== 'loop-video' && !video.paused) video.pause();
       const target = center ? document.querySelector(center) : byId(id);
       const top = target.getBoundingClientRect().top + scrollY;
-      let pad = center ? Math.max(8, (innerHeight - target.offsetHeight) / 2) : id === 'training-plan' ? 36 : 0;
+      let pad = center ? Math.max(60, (innerHeight + 52 - target.offsetHeight) / 2) : id === 'home' ? 0 : 56;
       if (id === 'release') {
         const rule = target.previousElementSibling;
-        pad = target.getBoundingClientRect().top - rule.getBoundingClientRect().top + 30;
+        pad = target.getBoundingClientRect().top - rule.getBoundingClientRect().top + 64;
       }
       history.replaceState(null, '', '#' + id);
       window.scrollTo({top: Math.max(0, top - pad), behavior: 'instant'});
