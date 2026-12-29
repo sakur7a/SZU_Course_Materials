@@ -64,6 +64,23 @@
 
   const viewer = byId('viewer');
   const video = byId('recording');
+  const chapter = byId('chapter');
+  const sections = [...document.querySelectorAll('header nav a')].map(link => ({
+    title: link.textContent, section: byId(link.hash.slice(1))
+  }));
+  function updateChapter() {
+    const current = sections.findLast(item => item.section.getBoundingClientRect().top <= innerHeight * .32);
+    const label = current?.title || '';
+    if (chapter.textContent !== label) chapter.textContent = label;
+    chapter.hidden = !label || !video.paused;
+  }
+  window.addEventListener('scroll', updateChapter, { passive: true });
+  window.addEventListener('resize', updateChapter);
+  new ResizeObserver(updateChapter).observe(document.body);
+  video.addEventListener('play', updateChapter);
+  video.addEventListener('pause', updateChapter);
+  updateChapter();
+
   const play = byId('movie-play');
   const talk = new URLSearchParams(location.search).get('talk') === '1';
   function toggleVideo() {
