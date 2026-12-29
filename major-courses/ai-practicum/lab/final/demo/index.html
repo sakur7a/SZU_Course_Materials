@@ -12,11 +12,11 @@
   <link rel="preload" href="fonts/bold.woff2?v=6" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/regular.woff2?v=6" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="fonts/serif.css?v=6">
-  <link rel="stylesheet" href="paper.css?v=11">
+  <link rel="stylesheet" href="paper.css?v=12">
   <script defer src="data.js?v=4"></script>
 <script defer src="formulas.js"></script>
   <script defer src="study.js?v=4"></script>
-  <script defer src="paper.js?v=12"></script>
+  <script defer src="paper.js?v=13"></script>
   <script defer src="experiments.js?v=7"></script>
 </head>
 <body>
@@ -36,7 +36,6 @@
   </div>
   <nav aria-label="项目目录">
     <a class="button" href="#abstract">摘要</a>
-    <a class="button" href="#loop">数据闭环</a>
     <a class="button" href="#pipeline">模型架构</a>
     <a class="button" href="#sampling">模型训练</a>
     <a class="button" href="#metrics">评测指标</a>
@@ -44,11 +43,19 @@
     <a class="button" href="#attribution">组件贡献</a>
     <a class="button" href="#compact">轻量化</a>
     <a class="button" href="#release">发布与回滚</a>
+    <a class="button" href="#loop-video">演示视频</a>
   </nav>
 </header>
 
 <main>
-  <section id="abstract">
+      <figure id="loop" class="wide">
+        <a class="enlarge" href="media/loop.png">
+          <img src="media/loop.png" width="1672" height="941" alt="数据闭环主图。整页识别、纠错反馈、按题型分配选样名额、审校与增量训练、验证发布，再回到识别。">
+        </a>
+        <figcaption><strong>图 1　数据闭环。</strong> 系统把原图、预测快照、模型版本和纠错建议一起送入 Label Studio。审校人员补齐遗漏的 bbox（bounding box）、删除重复 bbox 并核对文字。确认后，系统从同一份标注导出 bbox 坐标和文字标签，分别用于训练两个模型。新版通过验证后才能上线，必要时可回滚。</figcaption>
+      </figure>
+
+  <section id="abstract" class="tint">
     <div class="narrow">
       <h2>摘要</h2>
       <p>手写的 <span class="math" data-formula>D=2k+b</span> 被读成了 <span class="math" data-formula>0=2k+b</span>，模型却给出了 <strong>94.0%</strong> 的识别置信度。只复查低置信度结果，就会漏掉这道题。我们把整页识别、用户纠错、人工审校和增量训练接在一起，让每次修订都能追溯到原始笔迹和当时的模型。</p>
@@ -57,99 +64,6 @@
         <div><dt>问题1</dt><dd>怎样让用户这一次纠错，成为下一次模型训练可以使用的数据？</dd></div>
         <div><dt>问题2</dt><dd>在人工标注资源和数据集规模都有限的情况下，应该优先标注哪些作业，才能让模型提升得更多？</dd></div>
       </dl>
-    </div>
-  </section>
-
-  <section class="tint" id="loop">
-    <div class="wide">
-      <h2>从用户纠错到模型更新</h2>
-      <p class="lead">用户可以只指出一个错字，审校人员需要核对整张作业。</p>
-      <figure>
-        <a class="enlarge" href="media/loop.png">
-          <img src="media/loop.png" width="1672" height="941" alt="数据闭环主图。整页识别、纠错反馈、按题型分配选样名额、审校与增量训练、验证发布，再回到识别。">
-        </a>
-        <figcaption><strong>图 1　数据闭环。</strong> 系统把原图、预测快照、模型版本和纠错建议一起送入 Label Studio。审校人员补齐遗漏的 bbox（bounding box）、删除重复 bbox 并核对文字。确认后，系统从同一份标注导出 bbox 坐标和文字标签，分别用于训练两个模型。新版通过验证后才能上线，必要时可回滚。</figcaption>
-      </figure>
-
-      <figure id="loop-video">
-        <h3>数据闭环演示</h3>
-        <div class="movie">
-          <video id="recording" width="1920" height="1080" controls playsinline preload="metadata"
-                 src="media/loop.mp4" poster="media/loop-poster.jpg"
-                 aria-label="从一次纠错到新版上线，45 秒无声演示，含中文字幕">
-            <a href="media/loop.mp4">打开 MP4 视频</a>
-          </video>
-          <button id="movie-play" hidden aria-label="播放数据闭环演示">
-            <svg aria-hidden="true" viewBox="0 0 80 80"><circle cx="40" cy="40" r="38" fill="#102343" fill-opacity=".94" stroke="white" stroke-width="2"/><path d="M32 24 57 40 32 56Z" fill="white"/></svg>
-          </button>
-        </div>
-        <figcaption><a class="raw-link" href="media/loop.mp4" download="数据闭环演示.mp4">下载视频 ↓</a></figcaption>
-      </figure>
-
-      <div id="demo">
-        <h3>一次纠错如何进入训练集？</h3>
-        <p class="lead">点选作业上的 bbox，核对笔迹与转写。切换步骤可查看系统运行时的截图。</p>
-        <div class="steps" role="group" aria-label="查看演示步骤">
-          <button aria-pressed="true" aria-controls="recognize">识别与纠错</button>
-          <button aria-pressed="false" aria-controls="feedback">反馈入队</button>
-          <button aria-pressed="false" aria-controls="review">整页审校</button>
-          <button aria-pressed="false" aria-controls="publish">训练与发布</button>
-        </div>
-        <div class="replay">
-          <figure id="recognize">
-            <div class="sample stage">
-              <div id="sheet"><img loading="lazy" width="768" height="768" src="media/worksheet.jpg" alt="含字母的普通版式作业，共八道题。bbox 05 位于左列第三行。"></div>
-              <div class="inspect" aria-live="polite" aria-atomic="true">
-                <div class="readout"><b id="which">bbox 05</b><span>识别置信度 <strong id="score">94.0%</strong></span></div>
-                <svg id="crop" viewBox="86 415 229 91" role="img" aria-label="所选算式的原始笔迹">
-                  <defs><clipPath id="selection"><rect id="bounds" x="86" y="415" width="229" height="91"/></clipPath></defs>
-                  <image href="media/worksheet.jpg" width="768" height="768" clip-path="url(#selection)"/>
-                </svg>
-                <div class="transcript">
-                  <div>模型转写<b class="math" id="predicted">0=2k+b</b></div>
-                  <div>参考标注<b class="math" id="expected">D=2k+b</b></div>
-                </div>
-                <a class="small-link" id="try" href="demo.html#workbench">在审校台核对这道题 <span aria-hidden="true">↗</span></a>
-              </div>
-            </div>
-            <figcaption><strong>识别与纠错。</strong> 这页作业来自候选池。第三轮反馈配额模型找到了全部 8 道题，其中 4 道转写正确。模型把 bbox 05 中的字母 D 读成了数字 0。<a class="raw" href="media/recognition.png">查看原始截图</a></figcaption>
-          </figure>
-          <figure id="feedback" hidden>
-            <div class="stage">
-              <a class="enlarge" href="media/return.png"><img loading="lazy" src="media/return.png" width="1366" height="948" alt="用户修订首字母后，Label Studio 返回任务 75，待标注从 0 变为 1。"></a>
-            </div>
-            <figcaption><strong>反馈入队。</strong> 用户将数字 0 改回字母 D 后，Label Studio 返回了任务 #75。此时队列新增 1 页待审作业，模型权重保持不变。同一页的多条反馈会合并到一个待办任务。</figcaption>
-          </figure>
-          <figure id="review" hidden>
-            <div class="stage">
-              <a class="enlarge" href="media/studio.png"><img loading="lazy" src="media/studio.png" width="1350" height="904" alt="Label Studio 中的整页作业、bbox 和逐题转写。"></a>
-            </div>
-            <figcaption><strong>整页审校。</strong> 在另一批回放中，系统用公开参考标注模拟修订，实际调用平台接口，分三轮导出了 18 页、144 题的 bbox 和文字。只有完成审校的页面才能进入训练集。</figcaption>
-          </figure>
-          <figure id="publish" hidden>
-            <div class="stage">
-              <div class="stack">
-                <a class="enlarge" href="media/training.png"><img loading="lazy" src="media/training.png" width="1246" height="254" alt="增量训练任务及数据快照。"></a>
-                <a class="enlarge" href="media/published.png"><img loading="lazy" src="media/published.png" width="1246" height="508" alt="五种组件组合在 30 页验证集上的成绩和发布记录。"></a>
-              </div>
-            </div>
-            <figcaption><strong>训练与发布。</strong> 独立工程验收新增 48 页模拟修订，累计训练 96 页。双模型更新后文字准确率下降，最终保留原检测器、过滤重复 bbox 并更新识别器。30 页验证集上的整页 F1 从 54.43% 提高到 58.50%。</figcaption>
-          </figure>
-        </div>
-        <p class="demo-note">演示使用保存的模型预测与实测截图。<a href="demo.html">完整交互演示</a>可在浏览器内模拟提交反馈、比较选样策略和切换模型版本。</p>
-      </div>
-      <div class="narrow">
-        <details>
-          <summary>同一张作业重复上报或再次修订，会发生什么？</summary>
-          <figure class="flow-example">
-            <div><span>同页多次报错</span><i>→</i><span>合并到一个待办</span><i>→</i><strong>整页审校</strong></div>
-            <div><span>审校后再报错</span><i>→</i><span>新建复核任务</span><i>→</i><strong>只导出最新标注</strong></div>
-            <figcaption>同一张作业的两条处理路径。复核期间暂停导出，历史快照保留。</figcaption>
-          </figure>
-          <p>系统按预测编号和反馈内容去重，同一页的多个错误合并为一个任务。投递失败时可以重试。已审校的页面再次报错时，系统新建复核任务，完成前暂停导出该页，完成后只采用最新标注。</p>
-          <p>每次导出固定图片清单、bbox 和文字。每版模型记录所用数据、父模型、训练配置、两份权重的摘要和检测阈值。回滚时可以恢复同一套配置，也能追查某条修订进入了哪一轮。</p>
-        </details>
-      </div>
     </div>
   </section>
 
@@ -380,6 +294,90 @@
       <div class="more"><a href="demo.html#compare">查看同页四版预测 ↗</a><a href="https://github.com/sakur7a/SZU_Course_Materials/tree/main/major-courses/ai-practicum/lab/final/results">下载实验记录 ↗</a></div>
     </div>
   </section>
+  <section class="tint" id="walkthrough">
+    <div class="wide">
+      <figure id="loop-video">
+        <h2>数据闭环演示</h2>
+        <div class="movie">
+          <video id="recording" width="1920" height="1080" controls playsinline preload="metadata"
+                 src="media/loop.mp4" poster="media/loop-poster.jpg"
+                 aria-label="从一次纠错到新版上线，45 秒无声演示，含中文字幕">
+            <a href="media/loop.mp4">打开 MP4 视频</a>
+          </video>
+          <button id="movie-play" hidden aria-label="播放数据闭环演示">
+            <svg aria-hidden="true" viewBox="0 0 80 80"><circle cx="40" cy="40" r="38" fill="#102343" fill-opacity=".94" stroke="white" stroke-width="2"/><path d="M32 24 57 40 32 56Z" fill="white"/></svg>
+          </button>
+        </div>
+        <figcaption><a class="raw-link" href="media/loop.mp4" download="数据闭环演示.mp4">下载视频 ↓</a></figcaption>
+      </figure>
+
+      <div id="demo">
+        <h3>一次纠错如何进入训练集？</h3>
+        <p class="lead">点选作业上的 bbox，核对笔迹与转写。切换步骤可查看系统运行时的截图。</p>
+        <div class="steps" role="group" aria-label="查看演示步骤">
+          <button aria-pressed="true" aria-controls="recognize">识别与纠错</button>
+          <button aria-pressed="false" aria-controls="feedback">反馈入队</button>
+          <button aria-pressed="false" aria-controls="review">整页审校</button>
+          <button aria-pressed="false" aria-controls="publish">训练与发布</button>
+        </div>
+        <div class="replay">
+          <figure id="recognize">
+            <div class="sample stage">
+              <div id="sheet"><img loading="lazy" width="768" height="768" src="media/worksheet.jpg" alt="含字母的普通版式作业，共八道题。bbox 05 位于左列第三行。"></div>
+              <div class="inspect" aria-live="polite" aria-atomic="true">
+                <div class="readout"><b id="which">bbox 05</b><span>识别置信度 <strong id="score">94.0%</strong></span></div>
+                <svg id="crop" viewBox="86 415 229 91" role="img" aria-label="所选算式的原始笔迹">
+                  <defs><clipPath id="selection"><rect id="bounds" x="86" y="415" width="229" height="91"/></clipPath></defs>
+                  <image href="media/worksheet.jpg" width="768" height="768" clip-path="url(#selection)"/>
+                </svg>
+                <div class="transcript">
+                  <div>模型转写<b class="math" id="predicted">0=2k+b</b></div>
+                  <div>参考标注<b class="math" id="expected">D=2k+b</b></div>
+                </div>
+                <a class="small-link" id="try" href="demo.html#workbench">在审校台核对这道题 <span aria-hidden="true">↗</span></a>
+              </div>
+            </div>
+            <figcaption><strong>识别与纠错。</strong> 这页作业来自候选池。第三轮反馈配额模型找到了全部 8 道题，其中 4 道转写正确。模型把 bbox 05 中的字母 D 读成了数字 0。<a class="raw" href="media/recognition.png">查看原始截图</a></figcaption>
+          </figure>
+          <figure id="feedback" hidden>
+            <div class="stage">
+              <a class="enlarge" href="media/return.png"><img loading="lazy" src="media/return.png" width="1366" height="948" alt="用户修订首字母后，Label Studio 返回任务 75，待标注从 0 变为 1。"></a>
+            </div>
+            <figcaption><strong>反馈入队。</strong> 用户将数字 0 改回字母 D 后，Label Studio 返回了任务 #75。此时队列新增 1 页待审作业，模型权重保持不变。同一页的多条反馈会合并到一个待办任务。</figcaption>
+          </figure>
+          <figure id="review" hidden>
+            <div class="stage">
+              <a class="enlarge" href="media/studio.png"><img loading="lazy" src="media/studio.png" width="1350" height="904" alt="Label Studio 中的整页作业、bbox 和逐题转写。"></a>
+            </div>
+            <figcaption><strong>整页审校。</strong> 在另一批回放中，系统用公开参考标注模拟修订，实际调用平台接口，分三轮导出了 18 页、144 题的 bbox 和文字。只有完成审校的页面才能进入训练集。</figcaption>
+          </figure>
+          <figure id="publish" hidden>
+            <div class="stage">
+              <div class="stack">
+                <a class="enlarge" href="media/training.png"><img loading="lazy" src="media/training.png" width="1246" height="254" alt="增量训练任务及数据快照。"></a>
+                <a class="enlarge" href="media/published.png"><img loading="lazy" src="media/published.png" width="1246" height="508" alt="五种组件组合在 30 页验证集上的成绩和发布记录。"></a>
+              </div>
+            </div>
+            <figcaption><strong>训练与发布。</strong> 独立工程验收新增 48 页模拟修订，累计训练 96 页。双模型更新后文字准确率下降，最终保留原检测器、过滤重复 bbox 并更新识别器。30 页验证集上的整页 F1 从 54.43% 提高到 58.50%。</figcaption>
+          </figure>
+        </div>
+        <p class="demo-note">演示使用保存的模型预测与实测截图。<a href="demo.html">完整交互演示</a>可在浏览器内模拟提交反馈、比较选样策略和切换模型版本。</p>
+      </div>
+      <div class="narrow">
+        <details>
+          <summary>同一张作业重复上报或再次修订，会发生什么？</summary>
+          <figure class="flow-example">
+            <div><span>同页多次报错</span><i>→</i><span>合并到一个待办</span><i>→</i><strong>整页审校</strong></div>
+            <div><span>审校后再报错</span><i>→</i><span>新建复核任务</span><i>→</i><strong>只导出最新标注</strong></div>
+            <figcaption>同一张作业的两条处理路径。复核期间暂停导出，历史快照保留。</figcaption>
+          </figure>
+          <p>系统按预测编号和反馈内容去重，同一页的多个错误合并为一个任务。投递失败时可以重试。已审校的页面再次报错时，系统新建复核任务，完成前暂停导出该页，完成后只采用最新标注。</p>
+          <p>每次导出固定图片清单、bbox 和文字。每版模型记录所用数据、父模型、训练配置、两份权重的摘要和检测阈值。回滚时可以恢复同一套配置，也能追查某条修订进入了哪一轮。</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
 </main>
 
 <footer>深圳大学 · 人工智能课程实训 <span aria-hidden="true">/</span> 页面设计参考 <a href="https://mrt-cvpr.github.io/">MRT</a> <span aria-hidden="true">/</span> <a href="#home">回到顶部 ↑</a></footer>

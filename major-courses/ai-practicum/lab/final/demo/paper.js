@@ -80,7 +80,7 @@
     const distance = document.documentElement.scrollHeight - innerHeight;
     const progress = distance > 0 ? Math.min(1, Math.max(0, scrollY / distance)) : 0;
     const current = progress >= .999 ? sections.at(-1) :
-      sections.findLast(item => item.section.getBoundingClientRect().top <= innerHeight * .32);
+      sections.findLast(item => item.section.getBoundingClientRect().top <= innerHeight * .40);
     const wasHidden = chapter.hidden;
     chapter.hidden = !current || !video.paused;
     if (chapter.hidden || (selected === current && !wasHidden)) return;
@@ -121,10 +121,10 @@
   if (talk) {
     document.documentElement.classList.add('talk');
     const stops = [
-      ['home'], ['abstract'], ['loop', '#loop .enlarge'], ['loop-video', '.movie'],
+      ['home'], ['loop', '#loop .enlarge'], ['abstract'],
       ['pipeline', '#pipeline .enlarge'], ['sampling'], ['sampling-comparison'],
       ['training-plan'], ['metrics'], ['strategy-results', '#strategy-results'], ['results-plot', '#results-plot .charts'],
-      ['attribution'], ['compact'], ['release', '.acceptance']
+      ['attribution'], ['compact'], ['release', '.acceptance'], ['loop-video', '.movie']
     ];
     const current = () => stops.findIndex(([id]) => id === location.hash.slice(1));
     function go(index) {
