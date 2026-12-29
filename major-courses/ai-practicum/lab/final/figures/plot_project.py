@@ -125,7 +125,7 @@ def strategy_comparison():
     for offset, key, label, color in [
         (-1.08, "分层随机", "分层随机", BLUE),
         (0, "反馈选样", "高错页优先", TEAL),
-        (1.08, "题型配平随机", "反馈配额（沿用高错组名额）", "#ce8527"),
+        (1.08, "题型配平随机", "反馈配额", "#ce8527"),
     ]:
         vals = [scores[key, r] for r in (1, 2, 3)]
         bars = ax.bar([x + offset for x in (2, 6, 10)], vals, .91, label=label, color=color)
