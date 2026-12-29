@@ -4,44 +4,131 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>整页手写作业识别与数据闭环</title>
-<meta name="description" content="从一次手写公式错读开始，跟随真实系统截图了解整页识别、纠错回流、标注审校、反馈选样、增量训练与验证发布。深圳大学人工智能课程实训。">
-<link rel="icon" href="mark.svg">
+<meta name="description" content="深圳大学人工智能课程实训。跟随一道被读错的手写算式，了解识别、反馈、审校、选样和模型发布。">
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 <script defer src="samples.js"></script>
 <script defer src="app.js"></script>
 </head>
 <body>
-<div id="timer"></div>
-<header id="home">
-  <div class="venue"><span>SZU</span> 人工智能课程实训 · 2026 秋</div>
-  <h1>整页手写作业识别与数据闭环</h1>
-  <p class="intro">从一次手写算式错读出发，跟踪反馈如何经过审校、选样与训练，最终影响模型发布。</p>
-  <p class="affiliation">深圳大学 &nbsp; · &nbsp; 课程大作业</p>
-  <div class="main-actions">
-    <a class="btn primary" href="#abstract"><span data-icon="play"></span>开始演示</a>
-    <a class="btn primary" href="https://github.com/sakur7a/SZU_Course_Materials/tree/main/major-courses/ai-practicum/lab/final" target="_blank" rel="noopener"><span data-icon="github"></span>GitHub</a>
+<main>
+<section id="home" data-seconds="14">
+  <div class="cover">
+    <h1>整页手写作业识别与数据闭环</h1>
+    <p>深圳大学　人工智能课程实训　2026</p>
+    <div class="ink" role="img" aria-label="手写算式 D=2k+b"></div>
+    <a href="#recognize" id="start" title="全屏演示。按方向键翻页，按 A 自动播放，按 ? 查看快捷键">开始演示 →</a>
   </div>
-  <nav aria-label="项目章节">
-    <a class="btn" href="#abstract">项目概览</a><a class="btn" href="#feedback">纠错回流</a>
-    <a class="btn" href="#quota">反馈选样</a><a class="btn" href="#comparison">版本对比</a><a class="btn" href="#results">实验结果</a>
-  </nav>
-</header>
-<main id="scene"></main>
-<footer>
-  <a href="#home">返回顶部 ↑</a>
-  <p>深圳大学人工智能课程实训</p>
-  <p>样页来自 HME100K 公开手写数据。页面展示实测记录，审校回放与增量训练使用公开参考标注模拟修订。</p>
-  <p>项目页设计参考 <a href="https://mrt-cvpr.github.io/" target="_blank" rel="noopener">MRT</a></p>
-</footer>
-<div class="tools" aria-label="演示控制">
-  <a href="#home" data-icon="up" aria-label="回到顶部" title="回到顶部"></a>
-  <button id="prev" data-icon="back" aria-label="上一节" title="上一节 (←)"></button>
-  <span id="position"></span>
-  <button id="next" data-icon="arrow" aria-label="下一节" title="下一节 (→)"></button>
-  <button id="auto" aria-label="自动演示"></button>
-  <button id="fullscreen" title="全屏演示 (F)" aria-label="全屏演示" data-icon="expand"></button>
-</div>
-<dialog id="viewer" aria-label="查看实测截图"><div class="bar"><strong id="viewTitle"></strong><div><button id="zoom" title="放大或还原" data-icon="zoom"></button><button id="close" aria-label="关闭" data-icon="close"></button></div></div><div id="viewBody"></div></dialog>
-<noscript>请开启 JavaScript 查看演示。</noscript>
+</section>
+
+<section id="recognize" data-seconds="24">
+  <div>
+    <h2>整页识别</h2>
+    <p>YOLO26n 定位算式，PP-OCRv5 逐题转写。请看左列第三题。</p>
+    <figure>
+      <button class="image" id="sheet" data-shot="recognition" aria-label="打开审校台的原始截图"></button>
+      <figcaption>第 05 框　<b>0=2k+b</b>　置信度 94.0%　<button id="gallery">逐题查看</button></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="abstract" data-seconds="18">
+  <div>
+    <h2>把 D 读成了 0</h2>
+    <p>只检查低置信度的结果，就会漏掉这次错读。用户选中第 05 框，填入正确算式。</p>
+    <figure>
+      <button class="image correction" data-shot="recognition" aria-label="放大识别与纠错截图"><img src="media/recognition.png" alt="在审校台标记文字错误并填写 D=2k+b"></button>
+    </figure>
+  </div>
+</section>
+
+<section id="feedback" data-seconds="28">
+  <div>
+    <h2>反馈去了哪里？</h2>
+    <p>系统把原图、模型版本、预测快照和修订建议一起送到 Label Studio。</p>
+    <figure>
+      <button class="image receipt" data-shot="return" aria-label="查看完整回流截图"><img src="media/return.png" alt="平台返回任务 75，待标注从 0 变成 1"></button>
+      <figcaption>任务 #75 已进入待标注队列。审校通过后，这页作业才能用于训练。</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="review" data-seconds="21">
+  <div>
+    <h2>审校整张作业</h2>
+    <p>逐题核对漏框、多框和错字。确认后，检测器用位置标签训练，识别器用切图和文字训练。</p>
+    <figure>
+      <button class="image studio" data-shot="studio" aria-label="查看 Label Studio 原图"><img src="media/studio.png" alt="Label Studio 中已核对的 8 道手写算式"></button>
+      <figcaption>这批回放用公开参考标注模拟修订，三轮共导出 18 页、144 题。</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="quota" data-seconds="32">
+  <div>
+    <h2>每轮只选 6 页</h2>
+    <p>普通页和方格页各选 3 张。每种版式先看上一版模型出错最多的 3 页，按它们的题型比例分配名额，再从同类作业里随机抽页。</p>
+    <figure>
+      <div id="rounds" class="options" aria-label="选样轮次"></div>
+      <div id="allocation" aria-live="polite"></div>
+      <figcaption id="quotaNote"></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="train" data-seconds="22">
+  <div>
+    <h2>用新样本继续训练</h2>
+    <p>另一次训练中，系统从 Label Studio 导出两批共 48 页作业。加上已有样本，训练集增至 96 页、768 题。</p>
+    <figure>
+      <button class="image" data-shot="training"><img src="media/training.png" alt="A100 增量训练开始，正在导出 Label Studio 的审校数据"></button>
+      <figcaption>这批修订由公开标注模拟。YOLO26n 训练 16 轮，PP-OCRv5 更新 534 步。</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="publish" data-seconds="24">
+  <div>
+    <h2>哪一版可以上线？</h2>
+    <p>一起更新两个模型时，文字准确率反而下降了。最终只更新识别器，并加入重复框过滤。</p>
+    <figure>
+      <button class="image" data-shot="published"><img src="media/published.png" alt="五组验证成绩对比，只有更新识别器的候选通过准入"></button>
+      <figcaption>30 页验证集上，整页 F1 从 54.43% 升至 58.50%。新版继续接收反馈，旧版可回滚。</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="comparison" data-seconds="26">
+  <div>
+    <h2>同一道题，四版模型</h2>
+    <p>冷启动时，模型把括号读成了 1。发布版认出了括号，也去掉了重复框。</p>
+    <figure>
+      <div id="versions" class="options" aria-label="模型版本"></div>
+      <div class="example">
+        <div class="brackets" role="img" aria-label="手写算式 10-(-25)=35"></div>
+        <div id="reading" aria-live="polite"></div>
+      </div>
+      <figcaption>发布版仍漏掉了右列第三题。<button id="allVersions">查看整页输出</button></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="results" data-seconds="31">
+  <div>
+    <h2>反馈选样有效吗？</h2>
+    <p>从 30 页起步，每轮每组新增 6 页。下表是 16 对种子在 48 页独立测试集上的平均成绩。</p>
+    <figure>
+      <div id="weights" class="options" aria-label="题型权重"></div>
+      <div id="scores"></div>
+      <figcaption id="finding" aria-live="polite"></figcaption>
+    </figure>
+    <footer><button id="details">实验数据</button><button id="guide">演示说明</button><a href="https://github.com/sakur7a/SZU_Course_Materials/tree/main/major-courses/ai-practicum/lab/final" target="_blank" rel="noopener">GitHub</a><a href="#home">回到开头 ↑</a></footer>
+  </div>
+</section>
+</main>
+<dialog id="viewer" aria-labelledby="viewTitle">
+  <header><strong id="viewTitle"></strong><button id="zoom">放大</button><button id="close">关闭</button></header>
+  <div id="viewBody"></div>
+</dialog>
 </body>
 </html>
