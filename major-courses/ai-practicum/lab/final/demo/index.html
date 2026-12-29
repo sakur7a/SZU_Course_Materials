@@ -9,14 +9,14 @@
   <meta property="og:image" content="https://sakur7a.github.io/SZU_Course_Materials/ai-practicum/lab/final/media/loop.png">
   <meta property="og:type" content="website">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
-  <link rel="preload" href="fonts/bold.woff2?v=3" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/regular.woff2?v=3" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="fonts/serif.css?v=3">
-  <link rel="stylesheet" href="paper.css?v=3">
-  <script defer src="data.js"></script>
-  <script defer src="study.js"></script>
-  <script defer src="paper.js?v=2"></script>
-  <script defer src="experiments.js"></script>
+  <link rel="preload" href="fonts/bold.woff2?v=4" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/regular.woff2?v=4" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts/serif.css?v=4">
+  <link rel="stylesheet" href="paper.css?v=4">
+  <script defer src="data.js?v=4"></script>
+  <script defer src="study.js?v=4"></script>
+  <script defer src="paper.js?v=4"></script>
+  <script defer src="experiments.js?v=4"></script>
 </head>
 <body>
 <header id="home">
@@ -36,6 +36,7 @@
     <a class="button" href="#abstract">摘要</a>
     <a class="button" href="#pipeline">模型架构</a>
     <a class="button" href="#loop">数据闭环</a>
+    <a class="button" href="#sampling">模型训练</a>
     <a class="button" href="#metrics">评测指标</a>
     <a class="button" href="#results">消融实验</a>
     <a class="button" href="#attribution">组件贡献</a>
@@ -65,7 +66,7 @@
         <a class="enlarge" href="media/architecture.png">
           <img src="media/architecture.png" width="1672" height="941" alt="两阶段推理架构。上方为整页检测，下方为单题转写，橙色箭头追踪同一道算式。">
         </a>
-        <figcaption><strong>图 1　从整页到单题。</strong> 检测器融合不同尺度的特征，给出每道题的位置。系统沿橙色框裁出单题，缩放并补边至 48 × 320 像素。识别器用 PP-HGNetV2-B4 提取特征，经 SVTR 编码、CTC 解码，再将文字和置信度关联到原框。图中 94.3% 对应 <span class="math">320+4x=560</span> 这一题。</figcaption>
+        <figcaption><strong>图 1　从整页到单题。</strong> 检测器融合不同尺度的特征，用 bbox（bounding box）标出每道题的位置。系统沿橙色 bbox 裁出单题，缩放并补边至 48 × 320 像素。识别器用 PP-HGNetV2-B4 提取特征，经 SVTR 编码、CTC 解码，再将文字和置信度关联到原来的 bbox。图中 94.3% 对应 <span class="math">320+4x=560</span> 这一题。</figcaption>
       </figure>
     </div>
   </section>
@@ -78,12 +79,12 @@
         <a class="enlarge" href="media/loop.png">
           <img loading="lazy" src="media/loop.png" width="1672" height="941" alt="数据闭环主图。整页识别、纠错反馈、按题型分配选样名额、审校与增量训练、验证发布，再回到识别。">
         </a>
-        <figcaption><strong>图 2　数据闭环。</strong> 系统把原图、预测快照、模型版本和纠错建议一起送入 Label Studio。审校人员补齐漏框、删除重复框并核对文字。确认后，系统从同一份标注导出检测框和文字标签，分别用于训练两个模型。新版通过验证后才能上线，必要时可回滚。</figcaption>
+        <figcaption><strong>图 2　数据闭环。</strong> 系统把原图、预测快照、模型版本和纠错建议一起送入 Label Studio。审校人员补齐遗漏的 bbox、删除重复 bbox 并核对文字。确认后，系统从同一份标注导出 bbox 坐标和文字标签，分别用于训练两个模型。新版通过验证后才能上线，必要时可回滚。</figcaption>
       </figure>
 
       <div id="demo">
         <h3>一次纠错如何进入训练集？</h3>
-        <p class="lead">点选作业上的检测框，核对笔迹与转写。切换步骤可查看系统运行时的截图。</p>
+        <p class="lead">点选作业上的 bbox，核对笔迹与转写。切换步骤可查看系统运行时的截图。</p>
         <div class="steps" role="group" aria-label="查看演示步骤">
           <button aria-pressed="true" aria-controls="recognize">识别与纠错</button>
           <button aria-pressed="false" aria-controls="feedback">反馈入队</button>
@@ -93,9 +94,9 @@
         <div class="replay">
           <figure id="recognize">
             <div class="sample stage">
-              <div id="sheet"><img loading="lazy" width="768" height="768" src="media/worksheet.jpg" alt="含字母的普通版式作业，共八道题。第 05 框位于左列第三行。"></div>
+              <div id="sheet"><img loading="lazy" width="768" height="768" src="media/worksheet.jpg" alt="含字母的普通版式作业，共八道题。bbox 05 位于左列第三行。"></div>
               <div class="inspect" aria-live="polite" aria-atomic="true">
-                <div class="readout"><b id="which">第 05 框</b><span>识别置信度 <strong id="score">94.0%</strong></span></div>
+                <div class="readout"><b id="which">bbox 05</b><span>识别置信度 <strong id="score">94.0%</strong></span></div>
                 <svg id="crop" viewBox="86 415 229 91" role="img" aria-label="所选算式的原始笔迹">
                   <defs><clipPath id="selection"><rect id="bounds" x="86" y="415" width="229" height="91"/></clipPath></defs>
                   <image href="media/worksheet.jpg" width="768" height="768" clip-path="url(#selection)"/>
@@ -107,7 +108,7 @@
                 <a class="small-link" id="try" href="demo.html#workbench">在审校台核对这道题 <span aria-hidden="true">↗</span></a>
               </div>
             </div>
-            <figcaption><strong>识别与纠错。</strong> 这页作业来自候选池。第三轮反馈配额模型找到了全部 8 道题，其中 4 道转写正确。第 05 框把字母 D 读成了数字 0。<a class="raw" href="media/recognition.png">查看原始截图</a></figcaption>
+            <figcaption><strong>识别与纠错。</strong> 这页作业来自候选池。第三轮反馈配额模型找到了全部 8 道题，其中 4 道转写正确。模型把 bbox 05 中的字母 D 读成了数字 0。<a class="raw" href="media/recognition.png">查看原始截图</a></figcaption>
           </figure>
           <figure id="feedback" hidden>
             <div class="stage">
@@ -117,9 +118,9 @@
           </figure>
           <figure id="review" hidden>
             <div class="stage">
-              <a class="enlarge" href="media/studio.png"><img loading="lazy" src="media/studio.png" width="1350" height="904" alt="Label Studio 中的整页作业、检测框和逐题转写。"></a>
+              <a class="enlarge" href="media/studio.png"><img loading="lazy" src="media/studio.png" width="1350" height="904" alt="Label Studio 中的整页作业、bbox 和逐题转写。"></a>
             </div>
-            <figcaption><strong>整页审校。</strong> 在另一批回放中，系统用公开参考标注模拟修订，实际调用平台接口，分三轮导出了 18 页、144 题的框和文字。只有完成审校的页面才能进入训练集。</figcaption>
+            <figcaption><strong>整页审校。</strong> 在另一批回放中，系统用公开参考标注模拟修订，实际调用平台接口，分三轮导出了 18 页、144 题的 bbox 和文字。只有完成审校的页面才能进入训练集。</figcaption>
           </figure>
           <figure id="publish" hidden>
             <div class="stage">
@@ -128,44 +129,87 @@
                 <a class="enlarge" href="media/published.png"><img loading="lazy" src="media/published.png" width="1246" height="508" alt="五种组件组合在 30 页验证集上的成绩和发布记录。"></a>
               </div>
             </div>
-            <figcaption><strong>训练与发布。</strong> 独立工程验收新增 48 页模拟修订，累计训练 96 页。双模型更新后文字准确率下降，最终保留原检测器、过滤重复框并更新识别器。30 页验证集上的整页 F1 从 54.43% 提高到 58.50%。</figcaption>
+            <figcaption><strong>训练与发布。</strong> 独立工程验收新增 48 页模拟修订，累计训练 96 页。双模型更新后文字准确率下降，最终保留原检测器、过滤重复 bbox 并更新识别器。30 页验证集上的整页 F1 从 54.43% 提高到 58.50%。</figcaption>
           </figure>
         </div>
         <p class="demo-note">演示使用保存的模型预测与实测截图。<a href="demo.html">完整交互演示</a>可在浏览器内模拟提交反馈、比较选样策略和切换模型版本。</p>
       </div>
-      <div class="narrow continuation" id="sampling">
-        <h3>每轮只能标 6 页，怎么选？</h3>
-        <p>我们用 HME100K 的公开笔迹合成整页作业。每轮开放 50 页新候选，普通页和方格页各 25 页，每种版式各选 3 页。每组 25 页里有 20 张数字页、5 张含字母页。对照实验用公开参考标注模拟用户反馈，每次漏检、误检或整题错读各计一次。</p>
-        <p><strong>反馈决定题型名额，随机决定具体选页。</strong> 以第一轮普通页为例，上一版模型出错最多的三页是 040、009、012，其中两页含字母。于是从 5 张含字母页中随机抽 2 张，从 20 张数字页中抽 1 张。实际入选的是 031、044 和 008。</p>
-        <table class="paper-table" aria-label="种子 610001 的三轮反馈配额选样">
-          <caption>一次实际选样记录 · 种子 610001</caption>
-          <thead><tr><th scope="col">轮次</th><th scope="col">新增数字页</th><th scope="col">新增含字母页</th><th scope="col">累计训练</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">第一轮</th><td>2 页</td><td>4 页</td><td>36 页 · 288 题</td></tr>
-            <tr><th scope="row">第二轮</th><td>3 页</td><td>3 页</td><td>42 页 · 336 题</td></tr>
-            <tr><th scope="row">第三轮</th><td>2 页</td><td>4 页</td><td>48 页 · 384 题</td></tr>
-          </tbody>
-        </table>
-        <p><strong>每轮从上一版继续训练。</strong> 以 30 页、240 道纯数字题为起点，保留旧样本，加入本轮审校的 6 页、48 题。YOLO26n 在整页上训练 16 遍，PP-OCRv5 在单题切图上训练 6 遍。新模型再识别下一批候选页，重新分配名额。</p>
+      <div class="narrow">
         <details>
           <summary>同一张作业重复上报或再次修订，会发生什么？</summary>
           <p>系统按预测编号和反馈内容去重，同一页的多个错误合并为一个任务。投递失败时可以重试。已审校的页面再次报错时，系统新建复核任务，完成前暂停导出该页，完成后只采用最新标注。</p>
-          <p>每次导出固定图片清单、框和文字。每版模型记录所用数据、父模型、训练配置、两份权重的摘要和检测阈值。回滚时可以恢复同一套配置，也能追查某条修订进入了哪一轮。</p>
+          <p>每次导出固定图片清单、bbox 和文字。每版模型记录所用数据、父模型、训练配置、两份权重的摘要和检测阈值。回滚时可以恢复同一套配置，也能追查某条修订进入了哪一轮。</p>
         </details>
-        <div class="more"><a href="demo.html#quota">对照 16 组实际选样记录 ↗</a></div>
       </div>
     </div>
   </section>
 
-  <section class="tint" id="metrics">
+  <section class="tint" id="sampling">
+    <div class="wide">
+      <div class="narrow">
+        <h2>模型训练与采样策略</h2>
+        <p class="lead">模型把字母读成了数字。多给它看一些含字母的作业，能减少这类错误吗？</p>
+        <p>同一张作业上，模型把 <a href="demo.html?box=5#workbench">bbox 05 的 D 读成 0</a>，也把 <a href="demo.html?box=2#workbench">bbox 02 的 n 读成 2</a>。两次识别的置信度都超过了 90%。冷启动时，我们用来微调模型的 30 页、240 道题都不含字母。为了检验题型覆盖的影响，我们按算式中是否出现字母，把作业分成两类。</p>
+        <div class="topic-examples">
+          <figure>
+            <svg viewBox="83 258 265 87" role="img" aria-label="不含字母的手写算式 10-(-25)=35">
+              <image href="media/numbers.png" width="768" height="768"/>
+            </svg>
+            <figcaption><strong>数字页</strong>不含字母，保留数字和运算符</figcaption>
+          </figure>
+          <figure>
+            <svg viewBox="69 417 265 87" role="img" aria-label="含字母的手写算式 D=2k+b">
+              <image href="media/worksheet.jpg" width="768" height="768"/>
+            </svg>
+            <figcaption><strong>含字母页</strong>算式中出现 D、k、b 等字母</figcaption>
+          </figure>
+        </div>
+        <p>我们用 HME100K 公开笔迹合成作业，每页 8 题。每轮有 50 页新候选，普通和方格两种版式各 25 页，每种版式都含 20 张数字页和 5 张含字母页。<strong>每轮只能再标注 6 页</strong>，普通页和方格页各 3 页。若按原比例随机抽取，平均只有 1.2 页含字母。</p>
+      </div>
+
+      <figure id="sampling-comparison">
+        <h3>三种训练采样策略</h3>
+        <a class="enlarge" id="sampling-link" href="media/sampling-design.png">
+          <img id="sampling-chart" loading="lazy" src="media/sampling-design.png" width="1788" height="616" alt="三种选样策略对比。每轮从 50 页中选出 6 页，普通版式与方格版式各选 3 页。分层随机直接抽页，高错页优先按错误数排序，反馈配额按题型分配名额后再随机抽页。">
+        </a>
+        <figcaption><strong>图 3　三种选样策略对比。</strong> 同样是每种版式选 3 页，三种方法的区别在于如何使用反馈。我们用公开参考标注模拟报错，把每页的漏检、误检和整题错读次数相加，得到该页的错误数。</figcaption>
+      </figure>
+      <div class="narrow training-plan">
+        <dl class="definitions strategy-rules">
+          <div><dt>分层随机</dt><dd>按版式分组，在各自的 25 页里随机抽 3 页。每页机会相同，不考虑错误数和题型。后文称为“同池随机”。</dd></div>
+          <div><dt>高错页优先</dt><dd>让上一版模型识别候选页，在每种版式内按错误数从高到低排序，直接选出前三页。这样能集中学习难例，但也可能反复选中有大量重复 bbox 的页面。</dd></div>
+          <div><dt>反馈配额</dt><dd>同样查看每种版式中错误数最高的 3 页，只用它们的题型分配名额，再在各题型内随机抽页。<strong>反馈决定补哪类题，随机决定选哪一页。</strong></dd></div>
+        </dl>
+        <details>
+          <summary>看一次实际选页，为什么报错最多的三页都没入选？</summary>
+          <p>以种子 610001 第一轮的普通页为例。错误最多的是 040、009、012，其中 2 页含字母，1 页不含字母。反馈配额组据此从 5 张含字母页里抽到 031、044，从 20 张数字页里抽到 008。入选的三页变了，题型比例仍是 2∶1。</p>
+        </details>
+        <h3>选完 6 页后，模型怎么继续训练？</h3>
+        <p>各组从同一个冷启动模型 R0 出发。每轮保留已有训练页，加入 6 页、48 题的新标注，沿用本组上一轮的模型权重，重新初始化优化器。训练计划保持一致，只改变选页规则。</p>
+        <table class="paper-table" aria-label="每轮新增 6 页的增量训练计划">
+          <caption>从 30 页、240 题起步，连续训练三轮</caption>
+          <thead><tr><th scope="col">轮次</th><th scope="col">累计页数</th><th scope="col">累计题数</th><th scope="col">OCR 更新步数</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">R1</th><td>36 页</td><td>288 题</td><td>108 步</td></tr>
+            <tr><th scope="row">R2</th><td>42 页</td><td>336 题</td><td>126 步</td></tr>
+            <tr><th scope="row">R3</th><td>48 页</td><td>384 题</td><td>144 步</td></tr>
+          </tbody>
+        </table>
+        <p>每轮用整页图像和 bbox 标注微调 YOLO26n，训练 16 遍。再用单题切图和对应文字微调 PP-OCRv5 Server，训练 6 遍。下一轮，反馈配额组用刚训练好的模型识别新候选页，重新计算题型名额。</p>
+        <div class="more"><a href="#results">查看独立确认实验 ↓</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="metrics">
     <div class="narrow">
       <h2>评测指标</h2>
       <p class="lead">模型找到了题、读对了字，整道题才算命中。</p>
       <dl class="definitions">
-        <div><dt>框匹配 · IoU</dt><dd>交并比等于两个框的重叠面积除以它们的并集面积。按检测分数从高到低，为每个预测框寻找重叠最多、尚未配对的参考框。IoU 至少为 0.5 才算匹配。</dd></div>
-        <div><dt>定位 · mAP@0.5</dt><dd>只评估有没有找准位置。改变检测分数阈值，观察预测框中有多少找对了、参考题中有多少被找到。本任务只有“算式”一类，在 101 个召回率点上取插值精确率的平均值。</dd></div>
+        <div><dt>bbox 匹配 · IoU</dt><dd>交并比等于两个 bbox 的重叠面积除以它们的并集面积。按检测分数从高到低，为每个预测 bbox 寻找重叠最多、尚未配对的参考 bbox。IoU 至少为 0.5 才算匹配。</dd></div>
+        <div><dt>定位 · mAP@0.5</dt><dd>只评估有没有找准位置。改变检测分数阈值，观察预测 bbox 中有多少找对了、参考题中有多少被找到。本任务只有“算式”一类，在 101 个召回率点上取插值精确率的平均值。</dd></div>
         <div><dt>文字准确率</dt><dd>整串读对的题数除以成功配对的题数。统一空格和运算符后，整串完全一致才算对。把 D 读成 0，即使其他字符全对，也算一次错读。</dd></div>
-        <div><dt>整页端到端 F1</dt><dd>先汇总所有测试页，再计算 <strong>2 × 命中题数 ÷（预测框数 + 参考题数）</strong>。漏检的题无法命中，重复框还会增加分母。</dd></div>
+        <div><dt>整页端到端 F1</dt><dd>先汇总所有测试页，再计算 <strong>2 × 命中题数 ÷（预测 bbox 数 + 参考题数）</strong>。漏检的题无法命中，重复 bbox 还会增加分母。</dd></div>
         <div><dt>P95 推理时延</dt><dd>逐页记录推理时间，取第 95 百分位。约 95% 的页面能在这个时间内处理完。只在相同设备和测试条件下比较。</dd></div>
       </dl>
       <div class="continuation" id="score-example">
@@ -187,7 +231,7 @@
     </div>
   </section>
 
-  <section id="results">
+  <section class="tint" id="results">
     <div class="wide">
       <h2>消融实验与结果</h2>
       <p class="lead">相同的起点、标注页数和训练计划，只改变选样规则。</p>
@@ -198,18 +242,19 @@
           <p>在 160 页探索测试中，我们做了 12 对实验。第三组照用高错页组每轮选出的题型名额，但在每种版式、题型内重新随机抽页。两组都平均补入 11 张含字母页，而分层随机组平均只补入 4.67 张。</p>
           <p>第三轮分层随机为 39.89%，直接选高错页为 41.75%，沿用名额后重新抽页为 43.12%。这提示题型覆盖很重要。由于第三组借用了另一组的名额，后续独立确认改由每组自己的上一版模型计算配额。</p>
         </details>
-        <p><strong>改为优先补题型。</strong> 加入含字母页后，每轮只补 6 页。三轮新增的 18 页中，同池随机平均选入 2.56 张含字母页，固定均分选入 9 张，反馈配额平均选入 11.56 张。下面比较这三种策略在同一批新测试页上的表现。</p>
+        <p><strong>独立确认时，为什么加入固定均分？</strong> 为了检验补足含字母页是否一定要依靠反馈，我们保留同池随机和反馈配额，用<strong>固定均分</strong>替换高错页优先。固定均分不看报错，每轮直接选 3 张数字页和 3 张含字母页，仍保持两种版式各 3 页。</p>
       </div>
       <figure class="results-figure">
         <div class="charts">
           <a class="enlarge" href="media/rounds.png?v=2"><img src="media/rounds.png?v=2" loading="lazy" width="1440" height="1040" alt="三轮整页 F1。第三轮同池随机为 36.74%，反馈配额为 41.96%，固定均分为 42.45%。"></a>
           <a class="enlarge" href="media/effects.png?v=2"><img src="media/effects.png?v=2" loading="lazy" width="1440" height="1040" alt="反馈配额相对同池随机的末轮差值。含字母页增加 13.98 个百分点，数字页减少 3.55 个百分点。两类各半时增加 5.22 个百分点，按四比一加权时减少 0.04 个百分点。"></a>
         </div>
-        <figcaption><strong>图 3　选样策略与题型比例。</strong> 48 页独立测试，16 对随机种子。检测框与参考框的交并比至少为 0.5 且整串文字正确，才算命中。线段表示差值的配对 95% 置信区间。4∶1 结果仅对同一批预测重新加权。</figcaption>
+        <figcaption><strong>图 4　选样策略与题型比例。</strong> 48 页独立测试，16 对随机种子。预测 bbox 与参考 bbox 的交并比至少为 0.5 且整串文字正确，才算命中。线段表示差值的配对 95% 置信区间。4∶1 结果仅对同一批预测重新加权。</figcaption>
       </figure>
       <div class="narrow findings">
-        <p><strong>补足含字母页带来了多少收益？</strong> 两类各半时，反馈配额的第三轮 F1 为 41.96%，同池随机为 36.74%。16 对实验中，反馈配额胜出 14 对。去掉反馈、固定均分名额后，F1 达到 42.45%。实验未能证明动态配额优于固定均分。</p>
-        <p><strong>谁受益，谁退步？</strong> 含字母页提升 13.98 个百分点，数字页下降 3.55 个百分点。把数字页的命中数、预测框数和参考题数各乘以 4 后重新计分，两组只差 −0.04 个百分点。</p>
+        <p>三轮共新增 18 页。同池随机平均选入 2.56 张含字母页，固定均分选入 9 张，反馈配额平均选入 11.56 张。<a href="demo.html#quota">查看 16 组实际选样记录 ↗</a></p>
+        <p><strong>补足含字母页带来了多少收益？</strong> 测试集两类各半时，反馈配额的第三轮 F1 为 41.96%，同池随机为 36.74%。16 对实验中，反馈配额胜出 14 对。去掉反馈、固定均分名额后，F1 达到 42.45%。实验未能证明动态配额优于固定均分。</p>
+        <p><strong>谁受益，谁退步？</strong> 含字母页提升 13.98 个百分点，数字页下降 3.55 个百分点。把数字页的命中数、预测 bbox 数和参考题数各乘以 4 后重新计分，两组只差 −0.04 个百分点。</p>
         <details>
           <summary>如果随机组恰好少抽了含字母页，或者用户只上报一部分错误呢？</summary>
           <p>更换抽样序列后，随机组平均抽到 3.31 张含字母页，反馈配额的领先幅度从 5.22 缩小到 3.29 个百分点。把两次随机结果在每个种子内取平均，反馈配额领先 4.26 个百分点，95% 配对区间为 [+1.83, +6.78]。</p>
@@ -223,7 +268,7 @@
       </div>
     </div>
   </section>
-  <section class="tint" id="attribution">
+  <section id="attribution">
     <div class="wide">
       <h2>检测器和识别器，谁改善得更多？</h2>
       <p class="lead">数字页和含字母页各半时，5.22 个百分点的增益中，识别器贡献了 4.81 个百分点。</p>
@@ -237,7 +282,7 @@
         <div class="component-pair">
           <table class="paper-table matrix" aria-label="检测输出来源和识别器来源交叉组合的第三轮整页 F1">
             <caption>四种组合的整页 F1</caption>
-            <thead><tr><th scope="col">检测框来源</th><th scope="col">随机组<br>识别器</th><th scope="col">配额组<br>识别器</th></tr></thead>
+            <thead><tr><th scope="col">bbox 来源</th><th scope="col">随机组<br>识别器</th><th scope="col">配额组<br>识别器</th></tr></thead>
             <tbody id="swap-cells">
               <tr><th scope="row">随机组</th><td>36.74%</td><td>41.60%</td></tr>
               <tr><th scope="row">配额组</th><td>37.20%</td><td>41.96%</td></tr>
@@ -247,7 +292,7 @@
             <img id="swap-chart" src="media/swap-balanced.png" loading="lazy" width="1440" height="820" alt="两类各半时，检测端平均贡献 0.41 个百分点，识别端贡献 4.81 个百分点。">
           </a>
         </div>
-        <figcaption><strong>图 4　组件互换实验。</strong> 在同一种子下交叉配对两组模型。横向读表，只换识别器。纵向读表，只换检测框。图中圆点为两种替换顺序的平均贡献，横线为配对 95% 置信区间。</figcaption>
+        <figcaption><strong>图 5　组件互换实验。</strong> 在同一种子下交叉配对两组模型。横向读表，只换识别器。纵向读表，只换 bbox。图中圆点为两种替换顺序的平均贡献，横线为配对 95% 置信区间。</figcaption>
       </figure>
       <div class="narrow">
         <p class="takeaway" id="swap-finding" aria-live="polite"></p>
@@ -262,7 +307,7 @@
     </div>
   </section>
 
-  <section id="compact">
+  <section class="tint" id="compact">
     <div class="narrow">
       <h2>模型轻量化</h2>
       <p class="lead">早期整页模型的检测与识别权重合计缩小了 72.50%。</p>
@@ -280,7 +325,7 @@
       <p class="note">预热 6 页后，按固定顺序逐页计时，包含读图、检测和识别，不含加载模型和网络传输。时延来自这次完整流程的测量，不能把全部提速归因于 FP16 存储。</p>
       <details>
         <summary>两版 F1 相同，逐题结果也一样吗？</summary>
-        <p>两版都输出 475 个框，命中 408 题。逐框比较发现两处变化，一题修复，一题退步，恰好抵消。</p>
+        <p>两版都输出 475 个 bbox，命中 408 题。逐个比较 bbox 发现两处变化，一题修复，一题退步，恰好抵消。</p>
         <table class="paper-table examples">
           <thead><tr><th scope="col">变化</th><th scope="col">完整版</th><th scope="col">轻量版</th></tr></thead>
           <tbody>
@@ -289,11 +334,10 @@
           </tbody>
         </table>
       </details>
-      <p class="takeaway"><strong>体积变小，能否直接上线？</strong> 另一次 A100 验收中，轻量候选在 237 个匹配框里只读对 209 题，比原版少 1 题。文字准确率从 88.61% 降到 88.19%，服务拒绝切换，继续使用原版。</p>
     </div>
   </section>
 
-  <section class="tint" id="release">
+  <section id="release">
     <div class="narrow">
       <h2>验证、发布与回滚</h2>
       <p class="lead">上线前，验证不过就保留旧版。上线后发现问题，可以切回上一版。</p>
@@ -304,26 +348,10 @@
         <thead><tr><th scope="col">方案</th><th scope="col">mAP@0.5</th><th scope="col">文字准确率</th><th scope="col">整页 F1</th><th scope="col">P95</th><th scope="col">判定</th></tr></thead>
         <tbody id="acceptance-rows"></tbody>
       </table>
-      <p class="note">除当前版本外，各方案都按检测分数过滤交并比不小于 0.80 的重复框。“仅去重”只作对照。<a href="demo.html#gate">查看全部验收任务 ↗</a></p>
+      <p class="note">除当前版本外，各方案都按检测分数过滤交并比不小于 0.80 的重复 bbox。“仅去重”只作对照。<a href="demo.html#gate">查看全部验收任务 ↗</a></p>
       <p class="takeaway">双模型更新后，整页 F1 提高了，但文字准确率降到 60.95%。最终沿用原检测器，加入去重并更新识别器，验证 F1 从 <strong>54.43% 提高到 58.50%</strong>。</p>
-      <div class="continuation" id="rollback">
-        <h3>回放一次真实的版本切换</h3>
-        <p>下面是另一次 18 页审校回放的接口测试。选择任一步骤，查看请求前后的生效版本。操作读取已保存的 FastAPI 测试记录，不会改动线上服务。</p>
-        <div class="history" id="event-options" role="group" aria-label="选择发布与回滚记录">
-          <button aria-pressed="false">启用 R0</button>
-          <button aria-pressed="false">尝试 R3</button>
-          <button aria-pressed="false">发布 R2</button>
-          <button aria-pressed="true">回滚</button>
-          <button aria-pressed="false">尝试 R1</button>
-          <button aria-pressed="false">再发 R2</button>
-        </div>
-        <div id="event-result" aria-live="polite">
-          <div class="transition"><span id="route"></span><strong id="active"></strong><span id="response"></span></div>
-          <p id="why"></p>
-        </div>
-        <p class="note">回滚时，系统从发布记录中找到上一个不同版本，在锁内加载该版的检测器、识别器及阈值。健康检查通过后再整体切换。训练期间若有人手动回滚，本次自动发布会取消。</p>
-        <div class="more"><a href="demo.html#compare">查看同页四版预测 ↗</a><a href="https://github.com/sakur7a/SZU_Course_Materials/tree/main/major-courses/ai-practicum/lab/final/results">下载实验记录 ↗</a></div>
-      </div>
+      <p class="note"><strong>回滚机制。</strong> 上线后若发现问题，系统可以重新加载上一个版本的检测器、识别器和阈值。健康检查通过后，两个模型一起切换。训练期间如果有人手动回滚，系统会取消本次自动发布。</p>
+      <div class="more"><a href="demo.html#compare">查看同页四版预测 ↗</a><a href="https://github.com/sakur7a/SZU_Course_Materials/tree/main/major-courses/ai-practicum/lab/final/results">下载实验记录 ↗</a></div>
     </div>
   </section>
 </main>

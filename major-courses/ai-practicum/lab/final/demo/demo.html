@@ -6,10 +6,10 @@
 <title>交互演示 · 整页手写作业识别与数据闭环</title>
 <meta name="description" content="深圳大学人工智能课程实训（2026 秋）。从一道 94.0% 高置信误读的手写算式出发，交互体验识别、纠错、回流审校、自主反馈配额选样与 A100 准入发布。">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="fonts/serif.css?v=3">
-<link rel="stylesheet" href="styles.css?v=2">
-<script defer src="data.js"></script>
-<script defer src="app.js"></script>
+<link rel="stylesheet" href="fonts/serif.css?v=4">
+<link rel="stylesheet" href="styles.css?v=4">
+<script defer src="data.js?v=4"></script>
+<script defer src="app.js?v=4"></script>
 </head>
 <body>
 
@@ -62,7 +62,7 @@
         <h1>整页手写作业识别<br>与数据闭环</h1>
         <p class="presenter"><strong>王锦政</strong> <span>2024270223</span></p>
         <p class="hero-lead">
-          第 05 框把字母 D 读成了数字 0，识别置信度却达到
+          模型在 bbox 05 中把字母 D 读成了数字 0，识别置信度却达到
           <strong class="text-vermilion">94.0%</strong>。试着修正这道题，再查看下一轮如何选样、训练和发布。
         </p>
 
@@ -99,15 +99,15 @@
         <div class="teaser-card">
           <div class="teaser-head">
             <span class="mono small-label">03_含字母_普通.jpg · 768×768</span>
-            <span class="chip chip-live">点选任意框查看放大笔迹</span>
+            <span class="chip chip-live">点选 bbox 放大笔迹</span>
           </div>
           <div class="teaser-stage">
             <div class="sheet-frame" id="heroSheet" aria-label="含字母示例 A 整页检测结果"></div>
           </div>
           <div class="teaser-inspector" id="heroInspector">
             <div class="crop-wrap">
-              <canvas id="heroCropCanvas" width="320" height="104" aria-label="选中框手写笔迹放大"></canvas>
-              <span class="crop-tag" id="heroCropTag">框 05 · 原始笔迹</span>
+              <canvas id="heroCropCanvas" width="320" height="104" aria-label="所选 bbox 的放大笔迹"></canvas>
+              <span class="crop-tag" id="heroCropTag">bbox 05 · 原始笔迹</span>
             </div>
             <div class="compare-pair" id="heroCompare">
               <div class="compare-col">
@@ -125,7 +125,7 @@
           </div>
         </div>
         <p class="caption-line">
-          <b>图 1 · 整页识别现场。</b> 8 个检测框中，第 05 框把字母 <code>D</code> 误读为数字 <code>0</code>，置信度却高于 90%。点击上方任意框可切换放大检查，或前往<a href="#workbench">交互审校台</a>体验上报。
+          <b>图 1 · 整页识别现场。</b> 模型找到了 8 个 bbox，却把 bbox 05 中的字母 <code>D</code> 误读为数字 <code>0</code>，置信度高于 90%。点选任意 bbox 可放大笔迹，或前往<a href="#workbench">交互审校台</a>体验上报。
         </p>
       </div>
     </div>
@@ -163,7 +163,7 @@
         <span class="section-index">02</span>
         <div>
           <h2>交互式整页审校台</h2>
-          <p>切换 4 张真实公开合成样页，点击错读框、勾选错误类型并提交修订。此处在浏览器内<strong>模拟回流队列与去重</strong>，下方附真实 Label Studio 截图与 18 页回放台账。</p>
+          <p>切换 4 张合成样页，点选错读的 bbox、勾选错误类型并提交修订。此处在浏览器内<strong>模拟回流队列与去重</strong>，下方附真实 Label Studio 截图与 18 页回放台账。</p>
         </div>
       </div>
 
@@ -171,9 +171,9 @@
         <div class="wb-topbar">
           <div class="wb-samples" id="wbSampleTabs" role="tablist" aria-label="选择演示样页"></div>
           <div class="wb-toggles">
-            <label class="toggle-pill"><input type="checkbox" id="chkShowBoxes" checked> 检测框</label>
+            <label class="toggle-pill"><input type="checkbox" id="chkShowBoxes" checked> 显示 bbox</label>
             <label class="toggle-pill"><input type="checkbox" id="chkShowTruth" checked> 标出已知错题</label>
-            <label class="toggle-pill"><input type="checkbox" id="chkShowDup" checked> 高亮重复框</label>
+            <label class="toggle-pill"><input type="checkbox" id="chkShowDup" checked> 高亮重复 bbox</label>
           </div>
         </div>
 
@@ -190,14 +190,14 @@
 
           <div class="wb-right">
             <div class="wb-pane-head">
-              <strong>识别结果 <span class="mono" id="wbBoxCount">8</span> 框</strong>
+              <strong>识别结果 <span class="mono" id="wbBoxCount">8</span> 个 bbox</strong>
               <span class="muted">按检测序排列 · 置信度</span>
             </div>
-            <div class="wb-list" id="wbRegionList" role="listbox" aria-label="检测框识别结果列表"></div>
+            <div class="wb-list" id="wbRegionList" role="listbox" aria-label="各 bbox 的识别结果"></div>
 
             <form class="wb-feedback" id="wbForm">
               <div class="fb-head">
-                <strong>审校反馈 · <span id="wbSelLabel" class="mono">框 05</span></strong>
+                <strong>审校反馈 · <span id="wbSelLabel" class="mono">bbox 05</span></strong>
                 <div class="radio-row">
                   <label><input type="radio" name="verdict" value="ok"> 整页正确</label>
                   <label><input type="radio" name="verdict" value="err" checked> 有误</label>
@@ -238,7 +238,7 @@
             <span class="chip chip-sim">浏览器端模拟演练</span>
           </div>
           <div class="queue-list" id="wbQueueList">
-            <p class="queue-empty">在上方点选一个错读框并点击提交，即可生成含原图摘要、模型版本与修订 diff 的回流任务。</p>
+            <p class="queue-empty">点选错读的 bbox 并提交，生成包含原图摘要、模型版本与修订内容的任务。</p>
           </div>
         </div>
       </div>
@@ -252,9 +252,9 @@
         <div class="proof-grid">
           <figure class="proof-card">
             <button type="button" class="proof-thumb crop-rec" data-shot="recognition" aria-label="放大审校台纠错截图">
-              <img src="media/recognition.png" alt="真实审校台标记框 05 文字错误并填写 D=2k+b">
+              <img src="media/recognition.png" alt="真实审校台标记 bbox 05 的文字错误并填写 D=2k+b">
             </button>
-            <figcaption><b>图 2 · 审校台实测</b>　第 05 框原预测与用户修订并存保存，可对照原图复核。</figcaption>
+            <figcaption><b>图 2 · 审校台实测</b>　系统同时保存 bbox 05 的原预测与修订建议，可对照原图复核。</figcaption>
           </figure>
           <figure class="proof-card">
             <button type="button" class="proof-thumb crop-ret" data-shot="return" aria-label="放大 Label Studio 回执截图">
@@ -279,8 +279,8 @@
       <div class="section-head reveal">
         <span class="section-index">03</span>
         <div>
-          <h2>为什么“按题型配额”优于“直接挑错页”？</h2>
-          <p>直接按错误总数排序容易挤进大量重复框、模糊笔迹页面（十二对诊断中末轮仅 +1.28 pp，区间跨零）。<strong>自主反馈配额</strong>将“补哪类题”与“这类里选哪页”拆开：每轮按上一版模型出错最多的 3 页估计题型占比，再在同版式×题型内随机抽页。</p>
+          <h2>模型把 D 读成 0，下一轮该补哪类作业？</h2>
+          <p>冷启动时只用不含字母的作业微调。候选作业中，每 5 页只有 1 页含字母。独立确认时，用固定均分替换高错页优先，和同池随机、反馈配额一起比较。每组每轮选 3 张普通页和 3 张方格页。<a href="index.html#sampling-comparison">查看三种采样策略对比图 ↗</a></p>
         </div>
       </div>
 
@@ -362,7 +362,7 @@
         <div class="proof-inline">
           <a class="btn-ghost small" href="index.html#metrics">评测指标与 F1 计算 ↗</a>
           <a class="btn-ghost small" href="index.html#compact">轻量化对照 ↗</a>
-          <a class="btn-ghost small" href="index.html#rollback">回滚记录 ↗</a>
+          <a class="btn-ghost small" href="index.html#release">发布与回滚 ↗</a>
           <button type="button" class="btn-ghost small" data-shot="training">查看图 5 · 增量训练导出截图 ↗</button>
           <button type="button" class="btn-ghost small" data-shot="published">查看图 6 · A100 发布记录截图 ↗</button>
           <a class="btn-ghost small" href="media/validation.csv" download>下载 validation.csv ↓</a>
@@ -375,7 +375,7 @@
             <h3>发布后 48 页分项拆解</h3>
             <span class="chip chip-ok">误检 38 → 1</span>
           </div>
-          <p class="muted small">拆解重复框过滤（NMS）与仅更新识别器各自对 48 页复核集的贡献。</p>
+          <p class="muted small">拆解重复 bbox 过滤（NMS）与仅更新识别器各自对 48 页复核集的贡献。</p>
           <div id="postPubChart" class="stack-bars"></div>
         </div>
 
@@ -398,7 +398,7 @@
         <span class="section-index">05</span>
         <div>
           <h2>四代模型同页实测对比</h2>
-          <p>在同一张无损数字方格页（<code>numbers.png</code>）上追踪检测框与转写的演化。第 2 题手写 <code>10−(−25)=35</code> 经历了从括号误读、重复框冲突到最终去重保留正确框的全过程；右列第 3 题仍为漏检残余。</p>
+          <p>在同一张数字方格页上比较四个版本的 bbox 和转写。第 2 题 <code>10−(−25)=35</code> 曾被误读，模型还输出过重复 bbox。最终发布版保留了一份正确结果。</p>
         </div>
       </div>
 
@@ -425,7 +425,7 @@
             </div>
 
             <div class="ver-list-head">
-              <strong>整页检测明细（<span class="mono" id="verBoxCount"></span> 框）</strong>
+              <strong>整页检测明细（<span class="mono" id="verBoxCount"></span> 个 bbox）</strong>
               <span class="muted small">点击定位</span>
             </div>
             <div class="wb-list ver-list" id="verList"></div>
@@ -436,19 +436,19 @@
           <div class="diff-col">
             <div class="diff-head">
               <strong>冷启动 r0</strong>
-              <span class="chip chip-bad">10 框 · 重复框 + 括号误读</span>
+              <span class="chip chip-bad">10 个 bbox · 重复、错读</span>
             </div>
             <div class="sheet-frame" id="diffSheetR0"></div>
           </div>
           <div class="diff-col">
             <div class="diff-head">
               <strong>最终发布 live-462cfb5ebd3b</strong>
-              <span class="chip chip-ok">7 框 · 去重且读出括号</span>
+              <span class="chip chip-ok">7 个 bbox · 去重、读对括号</span>
             </div>
             <div class="sheet-frame" id="diffSheetLive"></div>
           </div>
           <p class="diff-note muted small">
-            <b>图 7 · 诚实残余提示：</b> 去重后重复框被清理，<code>10-(-25)=35</code> 仅保留 1 份正确结果；但右列第 3 题（<code>=12-1+15-1+18-1</code>）在 <code>live</code> 版本仍被漏检。
+            <b>图 7 · 同页对比。</b> 去除重复 bbox 后，发布版正确转写了 <code>10-(-25)=35</code>，但仍漏掉了右列第 3 题（<code>=12-1+15-1+18-1</code>）。
           </p>
         </div>
       </div>

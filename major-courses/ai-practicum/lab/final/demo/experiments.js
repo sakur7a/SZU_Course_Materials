@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const {postPublish, gateJobs} = window.APP_DATA;
-  const {swap, replay} = window.STUDY;
+  const {swap} = window.STUDY;
   const node = id => document.getElementById(id);
   const put = (id, value) => { node(id).textContent = value; };
   const pct = n => n.toFixed(2) + '%';
@@ -19,18 +19,18 @@
   }
 
   const scoreNotes = [
-    '同一道题可能出现多个框。只有一个能与原题配对，其余框都会增加预测总数。',
-    '去掉了 37 个多余框，命中数仍是 153。分母变小，整页 F1 提高了 2.24 个百分点。',
-    '在同样的 308 个框上，新识别器修复了 24 题，也读错了原先读对的 9 题。净增 15 道正确转写，整页 F1 再提高 4.34 个百分点。'
+    '同一道题可能出现多个 bbox。只有一个能与原题配对，其余 bbox 都会增加预测总数。',
+    '去掉了 37 个多余的 bbox，命中数仍是 153。分母变小，整页 F1 提高了 2.24 个百分点。',
+    '在同样的 308 个 bbox 上，新识别器修复了 24 题，也读错了原先读对的 9 题。净增 15 道正确转写，整页 F1 再提高 4.34 个百分点。'
   ];
   controls('score-options', i => {
     const r = postPublish[i];
-    put('counts', '命中 ' + r.tp + ' 题　错读 ' + r.wrong + ' 题　漏检 ' + r.miss + ' 题　误检 ' + r.extra + ' 框');
+    put('counts', '命中 ' + r.tp + ' 题　错读 ' + r.wrong + ' 题　漏检 ' + r.miss + ' 题　误检 ' + r.extra + ' 个 bbox');
     put('equation', 'F1 = 2 × ' + r.tp + ' ÷ (' + r.pred + ' + ' + r.gt + ') = ' + pct(200 * r.tp / (r.pred + r.gt)));
     const scores = [
       '端到端精确率 ' + pct(100 * r.tp / r.pred),
       '召回率 ' + pct(100 * r.tp / r.gt),
-      '匹配框文字准确率 ' + pct(100 * r.tp / (r.tp + r.wrong))
+      '匹配 bbox 的文字准确率 ' + pct(100 * r.tp / (r.tp + r.wrong))
     ];
     node('subscores').replaceChildren(...scores.map(text => {
       const span = document.createElement('span');
@@ -101,26 +101,4 @@
       if (idx === 4 && !['通过','基准','对照'].includes(verdict)) td.className = 'bad';
     });
   }
-
-  const version = key => key === 'cold' ? 'R0' : key.slice(0, 2).toUpperCase();
-  const original = replay[0];
-  const limit = (original['P95毫秒'] * 1.2).toFixed(2);
-  const notes = [
-    '先加载冷启动模型 R0，作为本次回放的基准。检测 mAP 为 ' + pct(original['mAP50%']) + '，P95 为 ' + original['P95毫秒'].toFixed(2) + ' ms。',
-    'R3 的整页 F1 达到 ' + pct(replay[1]['整页F1%']) + '，但检测 mAP 降到 ' + pct(replay[1]['mAP50%']) + '，低于 R0。请求被拒绝，R0 仍在运行。',
-    'R2 通过验证与试识别，整页 F1 为 ' + pct(replay[2]['整页F1%']) + '。服务从 R0 切到 R2，并保留 R0 的版本记录。',
-    '主动请求回滚。服务找到上一个生效版本 R0，重新加载它的检测器与识别器，健康检查通过后才将 R2 替换为 R0。',
-    'R1 每页 P95 为 ' + replay[4]['P95毫秒'].toFixed(2) + ' ms，超过 R0 的 1.2 倍上限 ' + limit + ' ms。拒绝切换后，R0 继续服务。',
-    '重新提交 R2，验证通过后再次生效。回滚保留历史版本，符合条件的模型仍可重新发布。'
-  ];
-  controls('event-options', i => {
-    const e = replay[i];
-    const from = e['操作前版本'] ? version(e['操作前版本']) : '未加载';
-    put('route', e['操作'] === 'rollback' ? '/rollback' : '/deploy · ' + version(e['操作']));
-    put('active', from + ' → ' + version(e['操作后版本']));
-    const refused = e.HTTP === '409';
-    put('response', 'HTTP ' + e.HTTP + (refused ? ' · 拒绝切换' : ' · 成功'));
-    node('response').className = refused ? 'bad' : 'good';
-    put('why', notes[i]);
-  });
 })();

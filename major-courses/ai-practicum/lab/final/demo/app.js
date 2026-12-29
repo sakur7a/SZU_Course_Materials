@@ -107,12 +107,12 @@
         const label = r.dup_of !== null && r.dup_of !== undefined && showDup ? `${pad2(i + 1)}·重` : pad2(i + 1);
         return `<button type="button" class="${cls.join(' ')}" data-${prefix}-idx="${i}"
           style="left:${left.toFixed(2)}%;top:${top.toFixed(2)}%;width:${w.toFixed(2)}%;height:${h.toFixed(2)}%"
-          aria-label="框 ${pad2(i + 1)}：${esc(r.text)}">
+          aria-label="bbox ${pad2(i + 1)}：${esc(r.text)}">
           <span class="bbox-tag">${label}</span>
         </button>`;
       })
       .join('');
-    return `<img src="${src}" alt="手写作业原图与检测框" loading="lazy">${boxes}`;
+    return `<img src="${src}" alt="手写作业原图与 bbox" loading="lazy">${boxes}`;
   }
 
   /* ------------------------------------------------------------------------
@@ -139,7 +139,7 @@
     });
 
     const r = heroSample.regions[heroIdx];
-    $('heroCropTag').textContent = `框 ${pad2(heroIdx + 1)} · 原始笔迹`;
+    $('heroCropTag').textContent = `bbox ${pad2(heroIdx + 1)} · 原始笔迹`;
     drawCrop($('heroCropCanvas'), heroSample.media, r.xyxy, 14);
     $('heroPred').textContent = r.text;
     $('heroPred').className = `pair-val ${r.is_error ? 'text-vermilion' : 'text-teal'}`;
@@ -169,8 +169,8 @@
       sub: 'YOLO26n + PP-OCRv5',
       badge: '实测推理',
       badgeCls: 'chip-live',
-      heading: '定位与转写解耦：先框整页算式，再逐框转写',
-      desc: '单页 768×768 作业同时包含多道算式与版式线框。系统先由 YOLO26n 预测所有公式框，再裁剪送入 PP-OCRv5 Server 逐题识别，并完整留存原图 SHA-256、模型版本号与每框置信度。',
+      heading: '先定位每道算式，再按 bbox 逐题转写',
+      desc: 'YOLO26n 在 768 × 768 的作业上定位算式，输出 bbox。系统按 bbox 裁剪，交给 PP-OCRv5 Server 逐题识别，并保存原图摘要、模型版本号和每道题的置信度。',
       specs: [
         ['检测 / 识别模型', 'YOLO26n · PP-OCRv5 Server'],
         ['单页输出字段', 'xyxy · det/ocr_score · text'],
@@ -185,7 +185,7 @@
       badge: '在线/离线演练',
       badgeCls: 'chip-sim',
       heading: '主动纠错弥补“只盯低置信度”的盲区',
-      desc: '如示例 A 第 05 框将字母 D 误读成数字 0，模型置信度高达 94.0%。审校台允许用户直接点选错框、勾选错误类型（文字错误/漏检/误检等）并录入正确算式，原始预测与用户修订并存保存。',
+      desc: '示例 A 的 bbox 05 中，模型把 D 读成了 0，识别置信度为 94.0%。用户点选该 bbox，勾选错误类型并填写正确算式。系统同时保留原预测和修订建议。',
       specs: [
         ['典型漏网案例', '0=2k+b (94.0%) → D=2k+b'],
         ['错误分类标签', '错字 · 漏检 · 误检 · 模糊 · 旋转'],
@@ -215,10 +215,10 @@
       badge: '公开参考模拟回放',
       badgeCls: 'chip-sim',
       heading: '人工核对整页后，一份记录拆出两类标签',
-      desc: '标注员逐题复核漏框、多框和错字。审校确认并导出快照后，框位置用于训练 YOLO26n 检测器，切图+转写文字用于更新 PP-OCRv5 识别器。三轮回放共导出 18 页、144 题。',
+      desc: '审校时逐题补充遗漏的 bbox、删除重复 bbox 并核对文字。确认后，bbox 坐标用于训练检测器，单题切图和转写用于更新识别器。三轮回放共导出 18 页、144 题。',
       specs: [
         ['回放批次规模', '6 → 12 → 18 页 (144 题)'],
-        ['导出双轨数据', 'YOLO 框坐标 + OCR 切图文本'],
+        ['导出双轨数据', 'YOLO bbox 坐标 + OCR 切图文本'],
         ['真实性说明', '回放由公开参考标注模拟'],
       ],
       jump: ['#workbench', '打开 18 页回放台账 →'],
@@ -230,7 +230,7 @@
       badge: '16 对种子独立确认',
       badgeCls: 'chip-cobalt',
       heading: '把“哪类题该补”和“这类题挑哪页”彻底拆开',
-      desc: '直接按错误总数排序容易挤进大量重复框噪点页。自主反馈配额每轮先看上一版模型出错最多的 3 页估计数字/含字母占比，分配 6 页名额（普通/方格各半），再在同层内随机抽页保留多样性。',
+      desc: '普通和方格两种版式各选 3 页。对每种版式，先统计上一版模型出错最多的 3 页里有几张含字母页，再按这个数量从同类作业中随机抽页。',
       specs: [
         ['每轮新增预算', '6 页 / 48 题 (30→36→42→48)'],
         ['平均含字母页数', '随机 2.56 vs 配额 11.56 (/18)'],
@@ -385,7 +385,7 @@
         list.scrollTop += offset - (list.clientHeight - selected.offsetHeight) / 2;
       }
     }
-    $('wbSelLabel').textContent = `框 ${pad2(wbBoxIdx + 1)}`;
+    $('wbSelLabel').textContent = `bbox ${pad2(wbBoxIdx + 1)}`;
     $('wbCorrectionInput').value = r.text;
     const fillBtn = $('btnFillGt');
     if (r.is_error && r.gt) {
@@ -411,7 +411,7 @@
     $('qSnapshot').textContent = simQueue.length ? `已绑定 ${simQueue.length} 份` : '未入队';
     const wrap = $('wbQueueList');
     if (!simQueue.length) {
-      wrap.innerHTML = `<p class="queue-empty">在上方点选一个错读框并点击提交，即可生成含原图摘要、模型版本与修订 diff 的回流任务。</p>`;
+      wrap.innerHTML = `<p class="queue-empty">点选错读的 bbox 并提交，生成包含原图摘要、模型版本与修订内容的任务。</p>`;
       return;
     }
     wrap.innerHTML = simQueue
@@ -431,7 +431,7 @@
           <div>
             <strong>任务 #${item.taskId} · 待审校</strong>
             　<code>${esc(item.file)}</code>
-            　<span>${item.revisions.map((rv) => `框 ${pad2(rv.box)}: <code>${esc(rv.pred)}</code> → <code>${esc(rv.corr)}</code>`).join('；')}</span>
+            　<span>${item.revisions.map((rv) => `bbox ${pad2(rv.box)}: <code>${esc(rv.pred)}</code> → <code>${esc(rv.corr)}</code>`).join('；')}</span>
             ${item.merges > 0 ? `<span class="chip chip-cobalt">已合并 ${item.merges} 次重复/同页上报</span>` : ''}
           </div>
           <span class="mono small muted">原图 ${item.sha.slice(0, 10)}</span>
@@ -460,12 +460,12 @@
       if (dupRev) {
         existing.merges += 1;
         simMergedCount += 1;
-        $('wbHint').innerHTML = `幂等去重命中：<code>框 ${pad2(wbBoxIdx + 1)}</code> 相同修订已合并至任务 <strong>#${existing.taskId}</strong>，未重复建单。`;
+        $('wbHint').innerHTML = `幂等去重命中：<code>bbox ${pad2(wbBoxIdx + 1)}</code> 相同修订已合并至任务 <strong>#${existing.taskId}</strong>，未重复建单。`;
       } else {
         existing.revisions.push({ box: wbBoxIdx + 1, pred: r.text, corr, verdict, tags });
         existing.merges += 1;
         simMergedCount += 1;
-        $('wbHint').innerHTML = `同页新报错已合并至待审任务 <strong>#${existing.taskId}</strong>（共 ${existing.revisions.length} 条框级修订）。`;
+        $('wbHint').innerHTML = `同页新报错已合并至待审任务 <strong>#${existing.taskId}</strong>（共 ${existing.revisions.length} 条 bbox 修订）。`;
       }
     } else {
       const tid = simTaskSeq++;
@@ -563,7 +563,7 @@
     const strats = [
       { key: '同池随机', label: '同池随机', cls: 'is-rand', note: '按 4∶1 候选池无偏向抽取，含字母页极易偏少' },
       { key: '固定题型配额', label: '固定均分（对照）', cls: '', note: '人工先验固定对半分配，不看模型反馈' },
-      { key: '自主反馈配额', label: '自主反馈配额', cls: 'is-fb', note: '按父模型错题最多的 3 页估计占比，再层内随机' },
+      { key: '自主反馈配额', label: '自主反馈配额', cls: 'is-fb', note: '各版式按高错前三页分配名额，再在同类中随机抽页' },
     ];
 
     $('quotaBars').innerHTML = strats
@@ -728,7 +728,7 @@
 
     $('gateSummary').className = `gate-summary ${isPub ? 'is-pub' : 'is-rej'}`;
     $('gateSummary').innerHTML = isPub
-      ? `<div><strong>准入通过 · ${job.job} 已上线</strong>（${job.device} · 30 页验证集）。仅更新识别器 + 重复框过滤使整页 F1 从 <b>${fmtPct(base.f1)}</b> 升至 <b>${fmtPct(winner.f1)}</b>（+${(winner.f1 - base.f1).toFixed(2)} pp）。</div>
+      ? `<div><strong>准入通过 · ${job.job} 已上线</strong>（${job.device} · 30 页验证集）。仅更新识别器 + 重复 bbox 过滤使整页 F1 从 <b>${fmtPct(base.f1)}</b> 升至 <b>${fmtPct(winner.f1)}</b>（+${(winner.f1 - base.f1).toFixed(2)} pp）。</div>
          <span class="chip chip-ok">PUBLISHED</span>`
       : `<div><strong>准入拦截 · ${job.job} 未上线</strong>（${job.device} · 30 页验证集）。全部微调候选因 <b>文字准确率低于基准 ${fmtPct(base.ocr)}</b> 被自动闸门拒绝，保留旧版在线服务。</div>
          <span class="chip chip-bad">REJECTED</span>`;
@@ -883,7 +883,7 @@
     const allRight = q2.length === 1 && q2[0].text === '10-(-25)=35';
     const badge = $('q2Badge');
     badge.className = `chip ${allRight ? 'chip-ok' : q2.some((x) => x.text === '10-(-25)=35') ? 'chip-sim' : 'chip-bad'}`;
-    badge.textContent = allRight ? '1 框全对' : `${q2.length} 框 · ${q2.length > 1 ? '有重复框' : '括号误读'}`;
+    badge.textContent = allRight ? '1 个 bbox · 正确' : `${q2.length} 个 bbox · ${q2.length > 1 ? '有重复 bbox' : '括号误读'}`;
     $('q2Readings').innerHTML = q2
       .map((r) => {
         const ok = r.text === '10-(-25)=35';
@@ -1300,7 +1300,7 @@
       'Label Studio 项目 5 · 18 页审校回放台账',
       `<p class="muted small" style="margin-bottom:12px">以下 18 页（144 题）均经真实预测与公开参考模拟修订后通过公开 API 写入并导出快照。</p>
       <div class="table-scroll"><table class="data-table">
-        <thead><tr><th>轮次</th><th>任务号</th><th>页面 ID</th><th>框数</th><th>漏/误/错</th><th>原图摘要</th><th>导出快照</th></tr></thead>
+        <thead><tr><th>轮次</th><th>任务号</th><th>页面 ID</th><th>bbox 数</th><th>漏/误/错</th><th>原图摘要</th><th>导出快照</th></tr></thead>
         <tbody>${rows}</tbody>
       </table></div>`
     );
@@ -1311,7 +1311,7 @@
       '实验协议与统计口径说明',
       `<div class="modal-prose">
         <p><strong>主实验设计：</strong> 从共享 30 页、240 题冷启动（R0）出发，各策略在相同候选池与标注预算下每轮新增 6 页、48 题，共三轮累计 48 页、384 题。冻结 16 对独立随机种子（610001–611516），共 144 个续训检查点。</p>
-        <p><strong>评分指标：</strong> 位置一对一匹配且转写严格一致才计命中。整页 F1 = 2 × 命中数 ÷ (预测框数 + 参考题数)。稳定性预设为：至少 80% 种子胜出且联合重采样 95% 区间下限 &gt; 0。</p>
+        <p><strong>评分指标：</strong> 位置一对一匹配且转写严格一致才计命中。整页 F1 = 2 × 命中数 ÷ (预测 bbox 数 + 参考题数)。稳定性预设为：至少 80% 种子胜出且联合重采样 95% 区间下限 &gt; 0。</p>
         <p><strong>独立性与隔离：</strong> 独立测试集含 24 页数字算式与 24 页含字母算式，严禁参与训练、选样、调参或部署准入。4∶1 比例视图系对同一批 48 页按候选池先验重新加权。</p>
         <p><strong>真实性边界：</strong> 所有样页均由 HME100K 公开手写图像合成。线上审校回放、增量训练与主实验反馈事件均采用公开参考标注模拟；演示版模型（610708 / live-462cfb5ebd3b）源自独立验证门槛。</p>
       </div>`

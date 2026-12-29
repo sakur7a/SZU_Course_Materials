@@ -2,7 +2,7 @@
 
 **[项目主页](https://sakur7a.github.io/SZU_Course_Materials/ai-practicum/lab/final/)** · [交互演示](https://sakur7a.github.io/SZU_Course_Materials/ai-practicum/lab/final/demo.html) · [网页源码](demo/) · [增量训练验证记录](demo/media/validation.csv)
 
-项目主页按摘要、模型架构、数据闭环、评测指标、选样消融、组件贡献、轻量化和发布回滚展开。可点选手写算式核对预测，切换三个计分方案和四种题型权重，逐步回放发布与回滚记录。离线时保留整个 `demo/` 文件夹，直接打开 `index.html`。
+项目主页按摘要、模型架构、数据闭环、模型训练、评测指标、选样消融、组件贡献、轻量化和发布回滚展开。可点选手写算式核对预测，切换三个计分方案和四种题型权重，对照三种采样策略。离线时保留整个 `demo/` 文件夹，直接打开 `index.html`。
 
 进入「交互演示」后可在审校台模拟纠错、切换选样轮次、比较模型版本和测试权重。点击「全屏答辩演示」开始自动导览，左右方向键切换章节，按 F 切换全屏，按 A 播放或停止，按 ? 查看快捷键。
 
@@ -17,7 +17,7 @@ python figures/plot_project.py
 python figures/plot_components.py
 ~~~
 
-选样分析使用 [组件交叉](results/组件交叉.csv)、[边际贡献](results/组件边际贡献.csv) 与 [补充对照](results/同种子同预算比较.csv)。[发布后复测](results/发布后48页效果.csv) 中的 48 页复用了测试页，只用于拆解单次发布效果。[早期轻量化](results/轻量化_CPU.csv) 使用同一次 Kaggle CPU 会话的 60 页测试，FP16 只用于存储。另一次 [FastAPI 回滚回放](results/回滚接口回放.csv) 用隔离测试客户端调用真实接口，页面只读回放记录。
+选样分析使用 [组件交叉](results/组件交叉.csv)、[边际贡献](results/组件边际贡献.csv) 与 [补充对照](results/同种子同预算比较.csv)。[发布后复测](results/发布后48页效果.csv) 中的 48 页复用了测试页，只用于拆解单次发布效果。[早期轻量化](results/轻量化_CPU.csv) 使用同一次 Kaggle CPU 会话的 60 页测试，FP16 只用于存储。[训练策略对比图](demo/media/sampling-design.png) 取自课程报告图 4，比较分层随机、高错页优先与反馈配额。独立确认阶段将高错页优先换为固定均分。
 
 [推理入口](code/inference/run.py) · [训练与选样](code/a100/pages_v2/) · [发布与回滚](code/a100/pages_v2/desk/online/) · [实验账本](results/) · [演示样页](samples/) · [图表](figures/) · [SHA-256 校验](SHA256SUMS.txt)
 

@@ -237,19 +237,19 @@ details .math-line { margin-block: .35em; color: var(--blue); font-weight: 600 }
 .definitions > div:last-child { border: 0 }
 .definitions dt { color: var(--blue) }
 .definitions + .continuation { margin-top: .9em }
-.switches, .history {
+.switches {
   display: flex; justify-content: center; flex-wrap: wrap; gap: .35em;
   margin: 1.15em auto; font-size: .92rem;
 }
-.switches button, .history button {
+.switches button {
   padding: .34em .92em; border-radius: 99px; color: var(--muted); font-weight: 600;
   background: white; border: 1px solid #cad2e0;
 }
-.switches button:hover, .history button:hover { color: var(--blue); border-color: #345fc2 }
-:is(.switches,.history) button[aria-pressed="true"] {
+.switches button:hover { color: var(--blue); border-color: #345fc2 }
+.switches button[aria-pressed="true"] {
   color: white; background: var(--blue); border-color: var(--blue);
 }
-.calculation, #event-result {
+.calculation {
   border-radius: 12px; border: 1px solid var(--line);
   padding: 1em 1.3em; background: white;
 }
@@ -265,11 +265,29 @@ details .math-line { margin-block: .35em; color: var(--blue); font-weight: 600 }
   color: #1f4fa7; font-size: 1.4rem; font-weight: 700;
   margin: .35em auto .52em; line-height: 1.45; font-variant-numeric: tabular-nums;
 }
-#score-reason, #why { min-height: 3.64em }
+#score-reason { min-height: 3.64em }
 .component-pair {
   display: grid; grid-template-columns: 1fr 1.16fr;
   align-items: center; gap: 3%;
 }
+.topic-examples {
+  display: grid; grid-template-columns: repeat(2, minmax(0,1fr));
+  margin: 1.2em auto; padding: .95em 0;
+  border-block: 1px solid var(--line);
+}
+.topic-examples figure { text-align: center; padding-inline: .6em }
+.topic-examples figure + figure { border-left: 1px solid var(--line) }
+.topic-examples svg { width: min(78%, 13em); vertical-align: middle; overflow: hidden; mix-blend-mode: multiply }
+.topic-examples figcaption { padding: .35em 0 0; text-wrap: balance }
+.topic-examples strong { display: block; color: #1c508c; font-size: 1.16em }
+.topic-examples figure + figure strong { color: #884606 }
+#sampling-comparison, .training-plan h3 { margin-top: 1.8em }
+.strategy-rules dt { font-size: 1.08em }
+@media (min-width: 761px) { .strategy-rules > div { grid-template-columns: 6.8em 1fr } }
+#sampling-comparison { scroll-margin-top: 1em }
+#sampling-comparison h3 { margin-bottom: .72em }
+#sampling-link { padding: .45em }
+.training-plan { margin-top: 1em }
 .matrix { margin: 0; font-size: .91rem }
 .matrix caption { font-size: 1.13em }
 .matrix td { font-weight: 700; font-size: 1.17em }
@@ -277,23 +295,20 @@ details .math-line { margin-block: .35em; color: var(--blue); font-weight: 600 }
 .matrix td:last-of-type { color: #126958; background: #e4f4ef }
 .matrix td, .matrix th:not(:first-child) { text-align: center }
 #attribution .takeaway { color: var(--ink); font-weight: 600 }
-.history { counter-reset: event; display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: .52em }
-.history button { border-radius: 8px; padding: .4em .15em; font-size: .94em }
-.history button::before { counter-increment: event; content: counter(event, decimal-leading-zero); font: .8em Arial,sans-serif; display: block; margin: .28em auto }
-.transition { display: flex; justify-content: space-between; gap: .65em; align-items: center; padding-bottom: .72em; border-bottom: 1px solid var(--line); margin-bottom: .72em }
-#route { font: .92rem Consolas, monospace }
-#active { color: var(--blue); font-size: 1.32rem }
-#response { font-size: .9rem }
 @media (max-width: 1100px) {
   .component-pair { grid-template-columns: 1fr; gap: 1.2em; max-width: 760px; margin: auto }
   .acceptance { font-size: .83rem }
 }
-@media (max-width: 1010px) {
-  nav { max-width: 34em; margin: auto; display: grid; grid-template-columns: repeat(4, 1fr) }
+@media (max-width: 1170px) {
+  nav { max-width: 27em; margin: auto; display: grid; grid-template-columns: repeat(3, 1fr) }
   nav .button { padding-inline: .4em }
-  .history { grid-template-columns: repeat(3,minmax(0,1fr)) }
 }
 @media (max-width: 760px) {
+  .topic-examples { margin: 1em auto }
+  .topic-examples figure { padding-inline: .27em }
+  .topic-examples svg { width: 96% }
+  .topic-examples figcaption { font-size: .82rem }
+  .topic-examples strong { margin-bottom: .2em }
   .definitions > div { display: block }
   .definitions dt { margin-bottom: .2em }
   .paper-table { font-size: clamp(13px, 3.6vw, 17px) }
@@ -311,14 +326,13 @@ details .math-line { margin-block: .35em; color: var(--blue); font-weight: 600 }
   .acceptance td:not(:last-child)::before { display: block; content: attr(data-label); color: var(--muted); font-size: .9em }
   .acceptance td:nth-child(5) { grid-column: 1 / -1 }
   .acceptance td:nth-child(5):not(:last-child)::before { display: inline; margin-right: .5em }
-  .calculation, #event-result { padding: 1em .85em }
+  .calculation { padding: 1em .85em }
   .switches { font-size: clamp(13px, 3.5vw, 16px); gap: .4em }
   .switches button { padding: .52em .6em }
   #equation { font-size: clamp(15px,4.3vw,23px) }
-  .transition { flex-wrap: wrap; gap: .4em }
-  #active { order: -1; flex-basis: 100%; text-align: center }
-  .history { gap: .4em }
-  .history button { font-size: .9em }
+}
+@media (min-width: 1171px) and (max-width: 1320px) {
+  nav .button { padding-inline: .82em }
 }
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto }

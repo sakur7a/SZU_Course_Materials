@@ -491,6 +491,7 @@ button {
 
 .teaser-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
@@ -1059,6 +1060,7 @@ button {
 }
 .wb-pane-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   padding: 14px 18px 10px;

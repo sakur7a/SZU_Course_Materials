@@ -36,7 +36,7 @@
     tag.textContent = number(i);
     button.append(tag);
     button.type = 'button';
-    button.setAttribute('aria-label', '查看第 ' + number(i) + ' 框');
+    button.setAttribute('aria-label', '查看 bbox ' + number(i));
     Object.assign(button.style, {
       left: 100 * x / sample.width + '%', top: 100 * y / sample.height + '%',
       width: 100 * (r - x) / sample.width + '%', height: 100 * (b - y) / sample.height + '%'
@@ -49,7 +49,7 @@
     const region = sample.regions[index];
     const [x, y, r, b] = region.xyxy;
     boxes.forEach((box, i) => box.setAttribute('aria-pressed', String(index === i)));
-    byId('which').textContent = '第 ' + number(index) + ' 框';
+    byId('which').textContent = 'bbox ' + number(index);
     byId('score').textContent = (region.ocr_score * 100).toFixed(1) + '%';
     // Clip the source too, so a wide presentation view never reveals the next exercise.
     const bounds = [x - 10, y - 10, r - x + 20, b - y + 20];
