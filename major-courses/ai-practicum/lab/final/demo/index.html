@@ -9,18 +9,19 @@
   <meta property="og:image" content="https://sakur7a.github.io/SZU_Course_Materials/ai-practicum/lab/final/media/loop.png">
   <meta property="og:type" content="website">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
-  <link rel="preload" href="fonts/bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="fonts/serif.css">
-  <link rel="stylesheet" href="paper.css">
+  <link rel="preload" href="fonts/bold.woff2?v=2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/regular.woff2?v=2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts/serif.css?v=2">
+  <link rel="stylesheet" href="paper.css?v=2">
   <script defer src="data.js"></script>
-  <script defer src="paper.js"></script>
+  <script defer src="paper.js?v=2"></script>
 </head>
 <body>
 <header id="home">
   <div class="venue"><span class="szu">深圳大学</span><span>人工智能课程实训 · 2026 秋</span></div>
   <h1>整页手写作业识别<span class="join">与</span><span class="accent">数据闭环</span></h1>
   <p class="subtitle">从一道算式的纠错记录，到下一轮训练的选样决策</p>
+  <p class="presenter"><strong>王锦政</strong> <span>2024270223</span></p>
   <div class="resources">
     <a class="button primary" href="demo.html">
       <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M5 3.5v13l11-6.5Z" fill="currentColor"/></svg>交互演示
@@ -90,7 +91,8 @@
               <div class="inspect" aria-live="polite" aria-atomic="true">
                 <div class="readout"><b id="which">第 05 框</b><span>识别置信度 <strong id="score">94.0%</strong></span></div>
                 <svg id="crop" viewBox="86 415 229 91" role="img" aria-label="所选算式的原始笔迹">
-                  <image href="media/worksheet.jpg" width="768" height="768"/>
+                  <defs><clipPath id="selection"><rect id="bounds" x="86" y="415" width="229" height="91"/></clipPath></defs>
+                  <image href="media/worksheet.jpg" width="768" height="768" clip-path="url(#selection)"/>
                 </svg>
                 <div class="transcript">
                   <div>模型转写<b class="math" id="predicted">0=2k+b</b></div>
@@ -138,8 +140,8 @@
       </div>
       <figure class="results-figure">
         <div class="charts">
-          <a class="enlarge" href="media/rounds.png"><img src="media/rounds.png" loading="lazy" width="1440" height="1040" alt="三轮整页 F1。第三轮同池随机为 36.74%，反馈配额为 41.96%，固定均分为 42.45%。"></a>
-          <a class="enlarge" href="media/effects.png"><img src="media/effects.png" loading="lazy" width="1440" height="1040" alt="反馈配额相对同池随机的末轮差值。含字母页增加 13.98 个百分点，数字页减少 3.55 个百分点。两类各半时增加 5.22 个百分点，按四比一加权时减少 0.04 个百分点。"></a>
+          <a class="enlarge" href="media/rounds.png?v=2"><img src="media/rounds.png?v=2" loading="lazy" width="1440" height="1040" alt="三轮整页 F1。第三轮同池随机为 36.74%，反馈配额为 41.96%，固定均分为 42.45%。"></a>
+          <a class="enlarge" href="media/effects.png?v=2"><img src="media/effects.png?v=2" loading="lazy" width="1440" height="1040" alt="反馈配额相对同池随机的末轮差值。含字母页增加 13.98 个百分点，数字页减少 3.55 个百分点。两类各半时增加 5.22 个百分点，按四比一加权时减少 0.04 个百分点。"></a>
         </div>
         <figcaption><strong>图 3　选样策略与题型比例。</strong> 48 页独立测试，16 对随机种子。检测框与参考框的交并比至少为 0.5 且整串文字正确，才算命中。线段表示差值的配对 95% 置信区间。4∶1 结果仅对同一批预测重新加权。</figcaption>
       </figure>

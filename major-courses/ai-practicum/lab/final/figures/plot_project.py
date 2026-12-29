@@ -37,7 +37,7 @@ def setup():
     if not family:
         raise RuntimeError("Install Source Han Serif CN or set SOURCE_HAN_SERIF_DIR")
     plt.rcParams.update({
-        "font.family": ["DejaVu Sans", family], "font.size": 13.5,
+        "font.family": ["DejaVu Sans", family], "font.size": 16.5,
         "axes.spines.top": False, "axes.spines.right": False,
         "axes.edgecolor": "#aab5c7", "axes.linewidth": 0.9,
         "xtick.top": False, "ytick.right": False, "xtick.bottom": False,
@@ -50,12 +50,12 @@ def setup():
 
 def panel(title, subtitle, bounds):
     fig = plt.figure(figsize=(7.2, 5.2), dpi=200)
-    fig.text(.5, .895, title, ha="center", weight="bold", fontsize=18)
+    fig.text(.5, .89, title, ha="center", weight="bold", fontsize=21)
     ax = fig.add_axes(bounds)
     ax.set_axisbelow(True)
     ax.tick_params(axis="both", length=0, pad=8)
     if subtitle:
-        fig.text(.5, .805, subtitle, color=MUTED, ha="center", fontsize=13.3)
+        fig.text(.5, .78, subtitle, color=MUTED, ha="center", fontsize=15.5)
     return fig, ax
 
 
@@ -80,8 +80,8 @@ def rounds():
         values = [f1["冷启动", 0]] + [f1[key, i] for i in (1, 2, 3)]
         ax.plot(range(4), values, marker=marker, ls=style, label=lab, lw=2.5,
                 markersize=8, mec="white", mew=1.2, color=color)
-    ax.legend(loc="lower center", bbox_to_anchor=(.5, 1.07), ncol=3,
-              handletextpad=.5, columnspacing=1.2, fontsize=13.5, frameon=False)
+    ax.legend(loc="lower center", bbox_to_anchor=(.5, 1.03), ncol=3,
+              handletextpad=.35, columnspacing=1, fontsize=16, frameon=False)
     finish(fig, "rounds.png")
 
 
@@ -90,7 +90,7 @@ def effects():
     contrasts = {r["构成"]: r for r in comparisons if r["轮次"] == "3"
                  and r["左侧"] == "自主反馈配额" and r["右侧"] == "同池随机"}
     fig, ax = panel("第三轮整页 F1 差值（百分点）", "反馈配额减去同池随机，线段为配对 95% 置信区间",
-                    [.225, .148, .582, .55])
+                    [.222, .148, .55, .55])
     ax.set(xlim=(-8, 20.5), ylim=(-.54, 3.54), xticks=[-5, 0, 5, 10, 15, 20])
     ax.grid(axis="x", color=GRID, linewidth=.9)
     ax.axvline(0, color="#657284", lw=1.4, ls="--")
@@ -102,7 +102,7 @@ def effects():
         color = TEAL if lo > 0 else AMBER if hi < 0 else MUTED
         ax.errorbar(mean, y, xerr=[[mean - lo], [hi - mean]], fmt="o", color=color,
                     markersize=9, linewidth=2.5, capsize=5, capthick=2)
-        ax.text(1.245, y, f"{mean:+.2f}".replace("-", "−"), fontsize=14,
+        ax.text(1.35, y, f"{mean:+.2f}".replace("-", "−"), fontsize=16.5,
                 weight="bold", color=color, ha="right", va="center", transform=ax.get_yaxis_transform())
     finish(fig, "effects.png")
 

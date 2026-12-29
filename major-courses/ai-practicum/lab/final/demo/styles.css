@@ -47,7 +47,7 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 62px;
-  font-size: 16px;
+  font-size: clamp(16px, 1.48vw, 21px);
 }
 
 body {
@@ -126,7 +126,7 @@ button {
 }
 
 .container {
-  width: min(100% - 40px, 1220px);
+  width: min(100% - 40px, 1460px);
   margin: 0 auto;
 }
 
@@ -152,7 +152,7 @@ button {
 }
 
 .topbar-inner {
-  width: min(100% - 32px, 1260px);
+  width: min(100% - 32px, 1460px);
   margin: 0 auto;
   height: 60px;
   display: flex;
@@ -424,19 +424,26 @@ button {
 }
 
 .hero h1 {
-  font-size: clamp(2.15rem, 4.1vw, 3.35rem);
+  font-size: clamp(2.15rem, 4.45vw, 3.35rem);
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.18;
   color: var(--ink);
 }
 
+.presenter {
+  margin-top: 18px;
+  font-size: 1.16rem;
+  line-height: 1.4;
+  letter-spacing: .045em;
+}
+.presenter span { margin-left: .5em; font-size: .94em }
 .hero-lead {
   margin-top: 18px;
   font-size: clamp(1rem, 1.2vw, 1.1rem);
   line-height: 1.78;
   color: var(--ink-2);
-  max-width: 540px;
+  max-width: 32em;
 }
 
 .hero-cta {

@@ -51,7 +51,10 @@
     boxes.forEach((box, i) => box.setAttribute('aria-pressed', String(index === i)));
     byId('which').textContent = '第 ' + number(index) + ' 框';
     byId('score').textContent = (region.ocr_score * 100).toFixed(1) + '%';
-    byId('crop').setAttribute('viewBox', [x - 10, y - 10, r - x + 20, b - y + 20].join(' '));
+    // Clip the source too, so a wide presentation view never reveals the next exercise.
+    const bounds = [x - 10, y - 10, r - x + 20, b - y + 20];
+    byId('crop').setAttribute('viewBox', bounds.join(' '));
+    ['x', 'y', 'width', 'height'].forEach((attr, i) => byId('bounds').setAttribute(attr, bounds[i]));
     byId('predicted').textContent = region.text;
     byId('predicted').classList.toggle('miss', region.is_error);
     byId('expected').textContent = region.gt ?? region.text;
