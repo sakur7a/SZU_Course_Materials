@@ -63,6 +63,68 @@
   inspect(sample.default_box);
 
   const viewer = byId('viewer');
+  const video = byId('recording');
+  const play = byId('movie-play');
+  const talk = new URLSearchParams(location.search).get('talk') === '1';
+  function toggleVideo() {
+    if (!video.paused) return video.pause();
+    video.play().catch(() => { play.hidden = true; video.controls = true; });
+  }
+  video.controls = false;
+  play.hidden = false;
+  play.addEventListener('click', toggleVideo);
+  video.addEventListener('play', () => {
+    play.hidden = true;
+    video.controls = !talk;
+  });
+  video.addEventListener('pause', () => { video.controls = !video.ended; });
+  video.addEventListener('ended', () => { video.controls = false; play.hidden = false; });
+  video.addEventListener('error', () => { play.hidden = true; video.controls = true; });
+  if (talk) video.addEventListener('click', () => {
+    if (!video.controls) video.pause();
+  });
+
+  // Optional speaker link. The ordinary project page keeps normal keyboard scrolling.
+  if (talk) {
+    document.documentElement.classList.add('talk');
+    const stops = [
+      ['home'], ['abstract'], ['loop', '#loop .enlarge'], ['loop-video', '.movie'],
+      ['pipeline', '#pipeline .enlarge'], ['sampling'], ['sampling-comparison'],
+      ['training-plan'], ['metrics'], ['results-plot', '#results-plot .charts'],
+      ['attribution'], ['compact'], ['release', '.acceptance']
+    ];
+    const current = () => stops.findIndex(([id]) => id === location.hash.slice(1));
+    function go(index) {
+      const [id, center] = stops[Math.min(stops.length - 1, Math.max(0, index))];
+      if (id !== 'loop-video' && !video.paused) video.pause();
+      const target = center ? document.querySelector(center) : byId(id);
+      const top = target.getBoundingClientRect().top + scrollY;
+      let pad = center ? Math.max(8, (innerHeight - target.offsetHeight) / 2) : id === 'training-plan' ? 36 : 0;
+      if (id === 'release') {
+        const rule = target.previousElementSibling;
+        pad = target.getBoundingClientRect().top - rule.getBoundingClientRect().top + 30;
+      }
+      history.replaceState(null, '', '#' + id);
+      window.scrollTo({top: Math.max(0, top - pad), behavior: 'instant'});
+    }
+    document.addEventListener('keydown', event => {
+      if (viewer.open || document.fullscreenElement || event.altKey || event.metaKey || event.ctrlKey) return;
+      const at = Math.max(0, current());
+      if (event.code === 'Space' && stops[at][0] === 'loop-video') {
+        event.preventDefault();
+        if (!event.repeat) toggleVideo();
+        return;
+      }
+      const next = {ArrowRight:at + 1, ArrowLeft:at - 1, PageDown:at + 1, PageUp:at - 1, Home:0, End:stops.length - 1}[event.key];
+      if (next !== undefined) {
+        event.preventDefault();
+        if (!event.repeat) go(next);
+      }
+    });
+    const align = () => { if (current() >= 0 && !document.fullscreenElement) go(current()); };
+    window.addEventListener('resize', align);
+    document.fonts.ready.then(align);
+  }
   const picture = byId('original');
   const frame = picture.parentElement;
   function zoom(large) {

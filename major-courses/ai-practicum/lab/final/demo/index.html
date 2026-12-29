@@ -12,10 +12,10 @@
   <link rel="preload" href="fonts/bold.woff2?v=4" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/regular.woff2?v=4" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="fonts/serif.css?v=4">
-  <link rel="stylesheet" href="paper.css?v=5">
+  <link rel="stylesheet" href="paper.css?v=6">
   <script defer src="data.js?v=4"></script>
   <script defer src="study.js?v=4"></script>
-  <script defer src="paper.js?v=4"></script>
+  <script defer src="paper.js?v=6"></script>
   <script defer src="experiments.js?v=5"></script>
 </head>
 <body>
@@ -67,6 +67,21 @@
           <img src="media/loop.png" width="1672" height="941" alt="数据闭环主图。整页识别、纠错反馈、按题型分配选样名额、审校与增量训练、验证发布，再回到识别。">
         </a>
         <figcaption><strong>图 1　数据闭环。</strong> 系统把原图、预测快照、模型版本和纠错建议一起送入 Label Studio。审校人员补齐遗漏的 bbox（bounding box）、删除重复 bbox 并核对文字。确认后，系统从同一份标注导出 bbox 坐标和文字标签，分别用于训练两个模型。新版通过验证后才能上线，必要时可回滚。</figcaption>
+      </figure>
+
+      <figure id="loop-video">
+        <h3>数据闭环演示</h3>
+        <div class="movie">
+          <video id="recording" width="1920" height="1080" controls playsinline preload="metadata"
+                 src="media/loop.mp4" poster="media/loop-poster.jpg"
+                 aria-label="从一次纠错到新版上线，45 秒无声演示，含中文字幕" aria-describedby="recording-note">
+            <a href="media/loop.mp4">打开 MP4 视频</a>
+          </video>
+          <button id="movie-play" hidden aria-label="播放数据闭环演示">
+            <svg aria-hidden="true" viewBox="0 0 80 80"><circle cx="40" cy="40" r="38" fill="#102343" fill-opacity=".94" stroke="white" stroke-width="2"/><path d="M32 24 57 40 32 56Z" fill="white"/></svg>
+          </button>
+        </div>
+        <figcaption id="recording-note"><strong>45 秒 · 无声字幕版。</strong> 先用任务 #75 的历史记录回放识别和纠错，再展示不同批次的选样、审校和训练记录。审校回放与训练验收使用公开参考标注模拟修订。<a class="raw-link" href="media/loop.mp4" download="数据闭环演示.mp4">下载视频 ↓</a></figcaption>
       </figure>
 
       <div id="demo">
@@ -184,7 +199,7 @@
           <summary>看一次实际选页，为什么报错最多的三页都没入选？</summary>
           <p>以种子 610001 第一轮的普通页为例。错误最多的是 040、009、012，其中 2 页含字母，1 页不含字母。反馈配额组据此从 5 张含字母页里抽到 031、044，从 20 张数字页里抽到 008。入选的三页变了，题型比例仍是 2∶1。</p>
         </details>
-        <h3>选完 6 页后，模型怎么继续训练？</h3>
+        <h3 id="training-plan">选完 6 页后，模型怎么继续训练？</h3>
         <p>各组从同一个冷启动模型 R0 出发。每轮保留已有训练页，加入 6 页、48 题的新标注，沿用本组上一轮的模型权重，重新初始化优化器。训练计划保持一致，只改变选页规则。</p>
         <table class="paper-table" aria-label="每轮新增 6 页的增量训练计划">
           <caption>从 30 页、240 题起步，连续训练三轮</caption>
@@ -228,7 +243,7 @@
         </details>
         <p><strong>独立确认时，为什么加入固定均分？</strong> 为了检验补足含字母页是否一定要依靠反馈，我们保留同池随机和反馈配额，用<strong>固定均分</strong>替换高错页优先。固定均分不看报错，每轮直接选 3 张数字页和 3 张含字母页，仍保持两种版式各 3 页。</p>
       </div>
-      <figure class="results-figure">
+      <figure class="results-figure" id="results-plot">
         <div class="charts">
           <a class="enlarge" href="media/rounds.png?v=2"><img src="media/rounds.png?v=2" loading="lazy" width="1440" height="1040" alt="三轮整页 F1。第三轮同池随机为 36.74%，反馈配额为 41.96%，固定均分为 42.45%。"></a>
           <a class="enlarge" href="media/effects.png?v=2"><img src="media/effects.png?v=2" loading="lazy" width="1440" height="1040" alt="反馈配额相对同池随机的末轮差值。含字母页增加 13.98 个百分点，数字页减少 3.55 个百分点。两类各半时增加 5.22 个百分点，按四比一加权时减少 0.04 个百分点。"></a>

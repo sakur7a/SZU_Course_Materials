@@ -2,6 +2,10 @@
 
 **[项目主页](https://sakur7a.github.io/SZU_Course_Materials/ai-practicum/lab/final/)** · [交互演示](https://sakur7a.github.io/SZU_Course_Materials/ai-practicum/lab/final/demo.html) · [网页源码](demo/) · [增量训练验证记录](demo/media/validation.csv)
 
+[数据闭环视频](https://sakur7a.github.io/SZU_Course_Materials/ai-practicum/lab/final/#loop-video) 位于闭环主图下方，点击播放。45 秒无声字幕版使用任务 75 的预测和纠错快照、独立选样记录、另一批审校截图与工程验收日志。任务 75 只用于演示反馈入队。
+
+[按主页顺序答辩](https://sakur7a.github.io/SZU_Course_Materials/ai-practicum/lab/final/?talk=1#home) 时，按左右方向键在讲解位置之间切换，视频处可点击播放或按空格键，Home 回到封面。普通主页的键盘操作保持不变。
+
 项目主页按摘要、数据闭环、模型架构、模型训练、评测指标、选样消融、组件贡献、轻量化和发布回滚展开。可点选手写算式核对预测，切换四种测试口径，对照三种采样策略。离线时保留整个 `demo/` 文件夹，直接打开 `index.html`。
 
 进入「交互演示」后可在审校台模拟纠错、切换选样轮次、比较模型版本和测试权重。点击「全屏答辩演示」开始自动导览，左右方向键切换章节，按 F 切换全屏，按 A 播放或停止，按 ? 查看快捷键。
