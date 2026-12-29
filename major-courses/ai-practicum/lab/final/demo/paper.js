@@ -66,7 +66,6 @@
   const video = byId('recording');
   const chapter = byId('chapter');
   const list = byId('chapter-list');
-  const readPercent = byId('read-percent');
   const menu = document.querySelector('header nav');
   const sections = [{hash:'#home', textContent:'封面'}, ...menu.querySelectorAll('a')].map(link => {
     const tab = document.createElement('a');
@@ -82,8 +81,6 @@
     const progress = distance > 0 ? Math.min(1, Math.max(0, scrollY / distance)) : 0;
     const current = progress >= .999 ? sections.at(-1) :
       sections.findLast(item => item.section.getBoundingClientRect().top <= innerHeight * .32);
-    const percent = Math.round(progress * 100) + '%';
-    if (readPercent.textContent !== percent) readPercent.textContent = percent;
     const wasHidden = chapter.hidden;
     chapter.hidden = !current || !video.paused;
     if (chapter.hidden || (selected === current && !wasHidden)) return;
