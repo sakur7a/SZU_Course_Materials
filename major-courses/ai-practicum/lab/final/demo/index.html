@@ -9,12 +9,14 @@
   <meta property="og:image" content="https://sakur7a.github.io/SZU_Course_Materials/ai-practicum/lab/final/media/loop.png">
   <meta property="og:type" content="website">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
-  <link rel="preload" href="fonts/bold.woff2?v=2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/regular.woff2?v=2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="fonts/serif.css?v=2">
-  <link rel="stylesheet" href="paper.css?v=2">
+  <link rel="preload" href="fonts/bold.woff2?v=3" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/regular.woff2?v=3" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts/serif.css?v=3">
+  <link rel="stylesheet" href="paper.css?v=3">
   <script defer src="data.js"></script>
+  <script defer src="study.js"></script>
   <script defer src="paper.js?v=2"></script>
+  <script defer src="experiments.js"></script>
 </head>
 <body>
 <header id="home">
@@ -34,7 +36,11 @@
     <a class="button" href="#abstract">摘要</a>
     <a class="button" href="#pipeline">模型架构</a>
     <a class="button" href="#loop">数据闭环</a>
-    <a class="button" href="#results">消融与结果</a>
+    <a class="button" href="#metrics">评测指标</a>
+    <a class="button" href="#results">消融实验</a>
+    <a class="button" href="#attribution">组件贡献</a>
+    <a class="button" href="#compact">轻量化</a>
+    <a class="button" href="#release">发布与回滚</a>
   </nav>
 </header>
 
@@ -127,16 +133,72 @@
         </div>
         <p class="demo-note">演示使用保存的模型预测与实测截图。<a href="demo.html">完整交互演示</a>可在浏览器内模拟提交反馈、比较选样策略和切换模型版本。</p>
       </div>
+      <div class="narrow continuation" id="sampling">
+        <h3>每轮只能标 6 页，怎么选？</h3>
+        <p>我们用 HME100K 的公开笔迹合成整页作业。每轮开放 50 页新候选，普通页和方格页各 25 页，每种版式各选 3 页。每组 25 页里有 20 张数字页、5 张含字母页。对照实验用公开参考标注模拟用户反馈，每次漏检、误检或整题错读各计一次。</p>
+        <p><strong>反馈决定题型名额，随机决定具体选页。</strong> 以第一轮普通页为例，上一版模型出错最多的三页是 040、009、012，其中两页含字母。于是从 5 张含字母页中随机抽 2 张，从 20 张数字页中抽 1 张。实际入选的是 031、044 和 008。</p>
+        <table class="paper-table" aria-label="种子 610001 的三轮反馈配额选样">
+          <caption>一次实际选样记录 · 种子 610001</caption>
+          <thead><tr><th scope="col">轮次</th><th scope="col">新增数字页</th><th scope="col">新增含字母页</th><th scope="col">累计训练</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">第一轮</th><td>2 页</td><td>4 页</td><td>36 页 · 288 题</td></tr>
+            <tr><th scope="row">第二轮</th><td>3 页</td><td>3 页</td><td>42 页 · 336 题</td></tr>
+            <tr><th scope="row">第三轮</th><td>2 页</td><td>4 页</td><td>48 页 · 384 题</td></tr>
+          </tbody>
+        </table>
+        <p><strong>每轮从上一版继续训练。</strong> 以 30 页、240 道纯数字题为起点，保留旧样本，加入本轮审校的 6 页、48 题。YOLO26n 在整页上训练 16 遍，PP-OCRv5 在单题切图上训练 6 遍。新模型再识别下一批候选页，重新分配名额。</p>
+        <details>
+          <summary>同一张作业重复上报或再次修订，会发生什么？</summary>
+          <p>系统按预测编号和反馈内容去重，同一页的多个错误合并为一个任务。投递失败时可以重试。已审校的页面再次报错时，系统新建复核任务，完成前暂停导出该页，完成后只采用最新标注。</p>
+          <p>每次导出固定图片清单、框和文字。每版模型记录所用数据、父模型、训练配置、两份权重的摘要和检测阈值。回滚时可以恢复同一套配置，也能追查某条修订进入了哪一轮。</p>
+        </details>
+        <div class="more"><a href="demo.html#quota">对照 16 组实际选样记录 ↗</a></div>
+      </div>
     </div>
   </section>
 
-  <section class="tint" id="results">
+  <section class="tint" id="metrics">
+    <div class="narrow">
+      <h2>评测指标</h2>
+      <p class="lead">模型找到了题、读对了字，整道题才算命中。</p>
+      <dl class="definitions">
+        <div><dt>框匹配 · IoU</dt><dd>交并比等于两个框的重叠面积除以它们的并集面积。按检测分数从高到低，为每个预测框寻找重叠最多、尚未配对的参考框。IoU 至少为 0.5 才算匹配。</dd></div>
+        <div><dt>定位 · mAP@0.5</dt><dd>只评估有没有找准位置。改变检测分数阈值，观察预测框中有多少找对了、参考题中有多少被找到。本任务只有“算式”一类，在 101 个召回率点上取插值精确率的平均值。</dd></div>
+        <div><dt>文字准确率</dt><dd>整串读对的题数除以成功配对的题数。统一空格和运算符后，整串完全一致才算对。把 D 读成 0，即使其他字符全对，也算一次错读。</dd></div>
+        <div><dt>整页端到端 F1</dt><dd>先汇总所有测试页，再计算 <strong>2 × 命中题数 ÷（预测框数 + 参考题数）</strong>。漏检的题无法命中，重复框还会增加分母。</dd></div>
+        <div><dt>P95 推理时延</dt><dd>逐页记录推理时间，取第 95 百分位。约 95% 的页面能在这个时间内处理完。只在相同设备和测试条件下比较。</dd></div>
+      </dl>
+      <div class="continuation" id="score-example">
+        <h3>读对的题数没变，为什么 F1 提高了？</h3>
+        <p class="lead">切换发布前后与仅去重三种方案，查看 48 页、384 题的实测计数。</p>
+        <div class="switches" id="score-options" role="group" aria-label="选择计分示例">
+          <button aria-pressed="true">发布前</button>
+          <button aria-pressed="false">仅去重</button>
+          <button aria-pressed="false">去重并更新识别器</button>
+        </div>
+        <div class="calculation" aria-live="polite">
+          <p id="counts"></p>
+          <div id="equation"></div>
+          <div id="subscores"></div>
+          <p id="score-reason"></p>
+        </div>
+        <p class="note">这是发布后复用 48 页做的单模型对照。下节选样实验按 16 组种子分别计算 F1，再取均值。发布决策只用另设的 30 页验证集。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="results">
     <div class="wide">
       <h2>消融实验与结果</h2>
-      <p class="lead">每轮从 50 页候选作业里选 6 页，哪些页值得标注？</p>
+      <p class="lead">相同的起点、标注页数和训练计划，只改变选样规则。</p>
       <div class="narrow">
-        <p>我们用 HME100K 公开笔迹合成整页作业，用参考标注模拟漏检、误检和错读反馈。三组从相同的 30 页纯数字作业、240 道题起步，每轮各选 3 张普通页和 3 张方格页，连续训练三轮。</p>
-        <p><strong>同池随机</strong>只按版式抽页。<strong>固定均分</strong>每轮选 3 张数字页和 3 张含字母页。<strong>反馈配额</strong>在每种版式里统计上一版模型出错最多的 3 页属于哪些题型，据此分配名额，再从相应题型中随机抽页。</p>
+        <p><strong>直接挑错页有效吗？</strong> 在早期纯数字实验里，每轮补充 30 页，三轮后高错页优先组达到 85.17%，随机组也达到 83.89%。8 对种子的差值为 +1.28 个百分点，95% 区间为 [−0.29, +2.93]，未观察到稳定优势。</p>
+        <details>
+          <summary>怎样区分“挑中了难页”和“补足了新题型”？</summary>
+          <p>在 160 页探索测试中，我们做了 12 对实验。第三组照用高错页组每轮选出的题型名额，但在每种版式、题型内重新随机抽页。两组都平均补入 11 张含字母页，而分层随机组平均只补入 4.67 张。</p>
+          <p>第三轮分层随机为 39.89%，直接选高错页为 41.75%，沿用名额后重新抽页为 43.12%。这提示题型覆盖很重要。由于第三组借用了另一组的名额，后续独立确认改由每组自己的上一版模型计算配额。</p>
+        </details>
+        <p><strong>改为优先补题型。</strong> 加入含字母页后，每轮只补 6 页。三轮新增的 18 页中，同池随机平均选入 2.56 张含字母页，固定均分选入 9 张，反馈配额平均选入 11.56 张。下面比较这三种策略在同一批新测试页上的表现。</p>
       </div>
       <figure class="results-figure">
         <div class="charts">
@@ -147,11 +209,120 @@
       </figure>
       <div class="narrow findings">
         <p><strong>补足含字母页带来了多少收益？</strong> 两类各半时，反馈配额的第三轮 F1 为 41.96%，同池随机为 36.74%。16 对实验中，反馈配额胜出 14 对。去掉反馈、固定均分名额后，F1 达到 42.45%。实验未能证明动态配额优于固定均分。</p>
-        <p><strong>提升来自哪一个模型？</strong> 在同一种子下交叉替换检测输出与识别器，5.22 个百分点的平均增益中，识别端贡献 4.81 个百分点，检测端贡献 0.41 个百分点。含字母页的改善伴随数字页的下降，按数字页占八成的候选池比例计分时，整体优势随之消失。</p>
+        <p><strong>谁受益，谁退步？</strong> 含字母页提升 13.98 个百分点，数字页下降 3.55 个百分点。把数字页的命中数、预测框数和参考题数各乘以 4 后重新计分，两组只差 −0.04 个百分点。</p>
+        <details>
+          <summary>如果随机组恰好少抽了含字母页，或者用户只上报一部分错误呢？</summary>
+          <p>更换抽样序列后，随机组平均抽到 3.31 张含字母页，反馈配额的领先幅度从 5.22 缩小到 3.29 个百分点。把两次随机结果在每个种子内取平均，反馈配额领先 4.26 个百分点，95% 配对区间为 [+1.83, +6.78]。</p>
+          <p>每条错误仅以 25% 的概率保留时，反馈组 F1 为 41.02%，比第二次随机高 2.36 个百分点，95% 区间为 [−0.15, +4.95]。区间包含零，真实用户漏报、误报的影响还需要线上数据验证。</p>
+          <p>区间来自 10,000 次配对重采样，同时抽取种子和测试页，测试页按版式与题型分层。对同一批结果做补充分析时，不把它们计为新独立测试。</p>
+        </details>
       </div>
       <div class="more">
         <a href="demo.html#results">交互查看实验结果 ↗</a>
         <a href="https://github.com/sakur7a/SZU_Course_Materials/tree/main/major-courses/ai-practicum/lab/final/results">逐轮实验数据 ↗</a>
+      </div>
+    </div>
+  </section>
+  <section class="tint" id="attribution">
+    <div class="wide">
+      <h2>检测器和识别器，谁改善得更多？</h2>
+      <p class="lead">数字页和含字母页各半时，5.22 个百分点的增益中，识别器贡献了 4.81 个百分点。</p>
+      <div class="switches" id="scope-options" role="group" aria-label="组件互换的测试口径">
+        <button data-scope="balanced" aria-pressed="true">两类各半</button>
+        <button data-scope="letter" aria-pressed="false">含字母页</button>
+        <button data-scope="digit" aria-pressed="false">数字页</button>
+        <button data-scope="pool" aria-pressed="false">4∶1 加权</button>
+      </div>
+      <figure>
+        <div class="component-pair">
+          <table class="paper-table matrix" aria-label="检测输出来源和识别器来源交叉组合的第三轮整页 F1">
+            <caption>四种组合的整页 F1</caption>
+            <thead><tr><th scope="col">检测框来源</th><th scope="col">随机组<br>识别器</th><th scope="col">配额组<br>识别器</th></tr></thead>
+            <tbody id="swap-cells">
+              <tr><th scope="row">随机组</th><td>36.74%</td><td>41.60%</td></tr>
+              <tr><th scope="row">配额组</th><td>37.20%</td><td>41.96%</td></tr>
+            </tbody>
+          </table>
+          <a class="enlarge" id="swap-link" href="media/swap-balanced.png">
+            <img id="swap-chart" src="media/swap-balanced.png" loading="lazy" width="1440" height="820" alt="两类各半时，检测端平均贡献 0.41 个百分点，识别端贡献 4.81 个百分点。">
+          </a>
+        </div>
+        <figcaption><strong>图 4　组件互换实验。</strong> 在同一种子下交叉配对两组模型。横向读表，只换识别器。纵向读表，只换检测框。图中圆点为两种替换顺序的平均贡献，横线为配对 95% 置信区间。</figcaption>
+      </figure>
+      <div class="narrow">
+        <p class="takeaway" id="swap-finding" aria-live="polite"></p>
+        <details>
+          <summary>怎样把总差值拆成两个组件的贡献？</summary>
+          <p>先换识别器和后换识别器，得到的增益略有不同。对这两种顺序取平均，再对检测端做同样的计算。下方数值随测试口径切换，计算使用未舍入的分数。</p>
+          <p id="swap-ocr" class="math-line"></p>
+          <p id="swap-det" class="math-line"></p>
+          <p id="swap-ci"></p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section id="compact">
+    <div class="narrow">
+      <h2>模型轻量化</h2>
+      <p class="lead">早期整页模型的检测与识别权重合计缩小了 72.50%。</p>
+      <p>我们保留 YOLO 检测器，移除 OCR 仅在训练时使用的辅助头，将识别器中二维及以上的浮点权重以 FP16 保存。加载时还原为 FP32，推理时仍使用单精度。</p>
+      <table class="paper-table" aria-label="早期整页模型在同一次 Kaggle CPU 会话中的轻量化结果">
+        <caption>同一次 Kaggle CPU 测试 · 60 页、480 题</caption>
+        <thead><tr><th scope="col">指标</th><th scope="col">完整版</th><th scope="col">轻量版</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">两模型合计</th><td>209.82 MiB</td><td class="good">57.69 MiB</td></tr>
+          <tr><th scope="row">每页耗时中位数</th><td>11.59 秒</td><td>1.65 秒</td></tr>
+          <tr><th scope="row">每页 P95 耗时</th><td>15.59 秒</td><td>2.23 秒</td></tr>
+          <tr><th scope="row">整页 F1</th><td>85.45%</td><td>85.45%</td></tr>
+        </tbody>
+      </table>
+      <p class="note">预热 6 页后，按固定顺序逐页计时，包含读图、检测和识别，不含加载模型和网络传输。时延来自这次完整流程的测量，不能把全部提速归因于 FP16 存储。</p>
+      <details>
+        <summary>两版 F1 相同，逐题结果也一样吗？</summary>
+        <p>两版都输出 475 个框，命中 408 题。逐框比较发现两处变化，一题修复，一题退步，恰好抵消。</p>
+        <table class="paper-table examples">
+          <thead><tr><th scope="col">变化</th><th scope="col">完整版</th><th scope="col">轻量版</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">修复</th><td>766-222=44</td><td class="good">766-222=544</td></tr>
+            <tr><th scope="row">退步</th><td>21*170=3570</td><td class="bad">21*170-3570</td></tr>
+          </tbody>
+        </table>
+      </details>
+      <p class="takeaway"><strong>体积变小，能否直接上线？</strong> 另一次 A100 验收中，轻量候选在 237 个匹配框里只读对 209 题，比原版少 1 题。文字准确率从 88.61% 降到 88.19%，服务拒绝切换，继续使用原版。</p>
+    </div>
+  </section>
+
+  <section class="tint" id="release">
+    <div class="narrow">
+      <h2>验证、发布与回滚</h2>
+      <p class="lead">上线前，验证不过就保留旧版。上线后发现问题，可以切回上一版。</p>
+      <p>工程验收从反馈配额模型继续训练。两批模拟审校新增 48 页，累计 96 页、768 题。在同一张 A100 上，用固定的 30 页、240 题验证集重测当前版本和候选版本。</p>
+      <p><strong>自动发布条件</strong>要求检测 mAP@0.5 和文字准确率均不下降，整页 F1 严格提高，P95 不超过当前版本的 1.2 倍。系统还要核对模型文件和验证集清单，并试识别样页。</p>
+      <table class="paper-table acceptance">
+        <caption>一次实际发布中的候选比较 · 30 页验证集</caption>
+        <thead><tr><th scope="col">方案</th><th scope="col">mAP@0.5</th><th scope="col">文字准确率</th><th scope="col">整页 F1</th><th scope="col">P95</th><th scope="col">判定</th></tr></thead>
+        <tbody id="acceptance-rows"></tbody>
+      </table>
+      <p class="note">除当前版本外，各方案都按检测分数过滤交并比不小于 0.80 的重复框。“仅去重”只作对照。<a href="demo.html#gate">查看全部验收任务 ↗</a></p>
+      <p class="takeaway">双模型更新后，整页 F1 提高了，但文字准确率降到 60.95%。最终沿用原检测器，加入去重并更新识别器，验证 F1 从 <strong>54.43% 提高到 58.50%</strong>。</p>
+      <div class="continuation" id="rollback">
+        <h3>回放一次真实的版本切换</h3>
+        <p>下面是另一次 18 页审校回放的接口测试。选择任一步骤，查看请求前后的生效版本。操作读取已保存的 FastAPI 测试记录，不会改动线上服务。</p>
+        <div class="history" id="event-options" role="group" aria-label="选择发布与回滚记录">
+          <button aria-pressed="false">启用 R0</button>
+          <button aria-pressed="false">尝试 R3</button>
+          <button aria-pressed="false">发布 R2</button>
+          <button aria-pressed="true">回滚</button>
+          <button aria-pressed="false">尝试 R1</button>
+          <button aria-pressed="false">再发 R2</button>
+        </div>
+        <div id="event-result" aria-live="polite">
+          <div class="transition"><span id="route"></span><strong id="active"></strong><span id="response"></span></div>
+          <p id="why"></p>
+        </div>
+        <p class="note">回滚时，系统从发布记录中找到上一个不同版本，在锁内加载该版的检测器、识别器及阈值。健康检查通过后再整体切换。训练期间若有人手动回滚，本次自动发布会取消。</p>
+        <div class="more"><a href="demo.html#compare">查看同页四版预测 ↗</a><a href="https://github.com/sakur7a/SZU_Course_Materials/tree/main/major-courses/ai-practicum/lab/final/results">下载实验记录 ↗</a></div>
       </div>
     </div>
   </section>

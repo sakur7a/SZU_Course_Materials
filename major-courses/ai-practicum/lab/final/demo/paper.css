@@ -77,7 +77,7 @@ section { padding: clamp(36px, 5vh, 64px) 4vw }
 h2 { font-size: 1.87rem; margin-bottom: 11px }
 h3 { font-size: 1.48rem; margin-bottom: 10px }
 .lead { text-align: center; color: var(--muted); margin: 0 auto 24px; text-wrap: balance; font-size: .97rem }
-.narrow p { text-align: justify; text-wrap: pretty }
+.narrow p:not(.lead) { text-align: justify; text-wrap: pretty }
 .narrow p + p { margin-top: 1.08em }
 #abstract { padding-top: 52px }
 #abstract h2 { margin-bottom: 26px }
@@ -204,6 +204,121 @@ dialog::backdrop { background: #090f20cf }
   .results-figure { margin-block: 26px }
   .more { font-size: .87rem; gap: 12px }
   footer span { margin-inline: .3em }
+}
+/* Keep the additional experiments legible from the back of the room. */
+.continuation { margin-top: 2em; padding-top: 1.55em; border-top: 1px solid var(--line) }
+.continuation h3 { margin-bottom: .6em }
+.paper-table {
+  width: 100%; border-collapse: collapse; font-size: .92rem; text-align: right;
+  margin: 1.3em auto; font-variant-numeric: tabular-nums; line-height: 1.5;
+}
+.paper-table caption { font-weight: 700; color: var(--ink); padding: 0 0 .72em }
+.paper-table :is(th,td) { padding: .6em .52em; border-bottom: 1px solid var(--line) }
+.paper-table thead { color: #3b4d70; border-block: 1.5px solid #8795ad }
+.paper-table th:first-child { text-align: left }
+.paper-table tbody th { font-weight: 500 }
+.paper-table tbody tr:last-child > * { border-bottom: 1.5px solid #8795ad }
+.paper-table .approved { background: #e1f4ee; color: #106052 }
+.paper-table .approved > * { font-weight: 700 }
+.examples td { font-family: Consolas, monospace }
+.good { color: #086858; font-weight: 700 }
+.bad { color: #a03e20; font-weight: 700 }
+.note { color: var(--muted); font-size: .88rem; line-height: 1.75; margin-top: 1em }
+.takeaway { margin-top: 1.15em }
+details { margin-top: 1em; border-block: 1px solid var(--line); font-size: .94rem }
+details[open] { padding-bottom: 1em }
+details + p { margin-top: 1em }
+summary { cursor: pointer; padding: .7em 0; color: var(--blue); font-weight: 700 }
+details .math-line { margin-block: .35em; color: var(--blue); font-weight: 600 }
+.definitions > div {
+  display: grid; grid-template-columns: 9.3em 1fr; gap: 1.2em;
+  align-items: baseline; padding: .72em 0; border-bottom: 1px solid var(--line);
+}
+.definitions > div:last-child { border: 0 }
+.definitions dt { color: var(--blue) }
+.definitions + .continuation { margin-top: .9em }
+.switches, .history {
+  display: flex; justify-content: center; flex-wrap: wrap; gap: .35em;
+  margin: 1.15em auto; font-size: .92rem;
+}
+.switches button, .history button {
+  padding: .34em .92em; border-radius: 99px; color: var(--muted); font-weight: 600;
+  background: white; border: 1px solid #cad2e0;
+}
+.switches button:hover, .history button:hover { color: var(--blue); border-color: #345fc2 }
+:is(.switches,.history) button[aria-pressed="true"] {
+  color: white; background: var(--blue); border-color: var(--blue);
+}
+.calculation, #event-result {
+  border-radius: 12px; border: 1px solid var(--line);
+  padding: 1em 1.3em; background: white;
+}
+.narrow #counts, #equation, #subscores { text-align: center; text-wrap: balance }
+#counts { font-size: .95rem; color: var(--muted) }
+#subscores {
+  display: flex; flex-wrap: wrap; justify-content: center; column-gap: 1em;
+  color: var(--muted); font-size: .9rem; padding-bottom: .65em;
+  margin-bottom: .65em; border-bottom: 1px solid var(--line);
+}
+#subscores span { white-space: nowrap }
+#equation {
+  color: #1f4fa7; font-size: 1.4rem; font-weight: 700;
+  margin: .35em auto .52em; line-height: 1.45; font-variant-numeric: tabular-nums;
+}
+#score-reason, #why { min-height: 3.64em }
+.component-pair {
+  display: grid; grid-template-columns: 1fr 1.16fr;
+  align-items: center; gap: 3%;
+}
+.matrix { margin: 0; font-size: .91rem }
+.matrix caption { font-size: 1.13em }
+.matrix td { font-weight: 700; font-size: 1.17em }
+.matrix td:first-of-type { color: #30559b }
+.matrix td:last-of-type { color: #126958; background: #e4f4ef }
+.matrix td, .matrix th:not(:first-child) { text-align: center }
+#attribution .takeaway { color: var(--ink); font-weight: 600 }
+.history { counter-reset: event; display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: .52em }
+.history button { border-radius: 8px; padding: .4em .15em; font-size: .94em }
+.history button::before { counter-increment: event; content: counter(event, decimal-leading-zero); font: .8em Arial,sans-serif; display: block; margin: .28em auto }
+.transition { display: flex; justify-content: space-between; gap: .65em; align-items: center; padding-bottom: .72em; border-bottom: 1px solid var(--line); margin-bottom: .72em }
+#route { font: .92rem Consolas, monospace }
+#active { color: var(--blue); font-size: 1.32rem }
+#response { font-size: .9rem }
+@media (max-width: 1100px) {
+  .component-pair { grid-template-columns: 1fr; gap: 1.2em; max-width: 760px; margin: auto }
+  .acceptance { font-size: .83rem }
+}
+@media (max-width: 1010px) {
+  nav { max-width: 34em; margin: auto; display: grid; grid-template-columns: repeat(4, 1fr) }
+  nav .button { padding-inline: .4em }
+  .history { grid-template-columns: repeat(3,minmax(0,1fr)) }
+}
+@media (max-width: 760px) {
+  .definitions > div { display: block }
+  .definitions dt { margin-bottom: .2em }
+  .paper-table { font-size: clamp(13px, 3.6vw, 17px) }
+  .paper-table :is(th,td) { padding: .65em .23em }
+  .paper-table caption { font-size: 1.03em }
+  #sampling table { table-layout: fixed }
+  #sampling th:first-child { width: 18% }
+  #sampling thead th:last-child { width: 30% }
+  .acceptance thead { display: none }
+  .acceptance tbody, .acceptance tr { display: block }
+  .acceptance tr { display: grid; grid-template-columns: repeat(3,1fr); border-block: 1px solid var(--line); padding: .45em; margin: .5em auto; gap: .4em }
+  .acceptance.paper-table tbody tr > * { display: block; text-align: center; border: 0; padding: .25em 0 }
+  .acceptance.paper-table tbody th { grid-column: span 2; text-align: left; font-weight: 700 }
+  .acceptance.paper-table tbody td:last-child { grid-area: 1 / 3; text-align: right }
+  .acceptance td:not(:last-child)::before { display: block; content: attr(data-label); color: var(--muted); font-size: .9em }
+  .acceptance td:nth-child(5) { grid-column: 1 / -1 }
+  .acceptance td:nth-child(5):not(:last-child)::before { display: inline; margin-right: .5em }
+  .calculation, #event-result { padding: 1em .85em }
+  .switches { font-size: clamp(13px, 3.5vw, 16px); gap: .4em }
+  .switches button { padding: .52em .6em }
+  #equation { font-size: clamp(15px,4.3vw,23px) }
+  .transition { flex-wrap: wrap; gap: .4em }
+  #active { order: -1; flex-basis: 100%; text-align: center }
+  .history { gap: .4em }
+  .history button { font-size: .9em }
 }
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto }

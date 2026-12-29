@@ -1,0 +1,7 @@
+﻿序号,操作,操作前版本,操作后版本,HTTP,返回结果,mAP50%,文字准确率%,整页F1%,P95毫秒
+1,cold,,cold,200,active,93.79167,24.7619,21.35524,82.3544
+2,r3-feedback,cold,cold,409,Validation regression: map50,92.25477,56.48148,46.38783,86.2334
+3,r2-feedback,cold,r2-feedback,200,active,94.1198,48.75622,41.26316,85.359
+4,rollback,r2-feedback,cold,200,rolled_back,,,,
+5,r1-feedback,cold,cold,409,P95 latency exceeds 1.2x gate,93.79167,51.90476,44.76386,99.5788
+6,r2-feedback,cold,r2-feedback,200,active,94.1198,48.75622,41.26316,85.359

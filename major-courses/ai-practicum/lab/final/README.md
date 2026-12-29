@@ -2,7 +2,7 @@
 
 **[项目主页](https://sakur7a.github.io/SZU_Course_Materials/ai-practicum/lab/final/)** · [交互演示](https://sakur7a.github.io/SZU_Course_Materials/ai-practicum/lab/final/demo.html) · [网页源码](demo/) · [增量训练验证记录](demo/media/validation.csv)
 
-项目主页按摘要、模型架构、数据闭环和消融实验展开。可点选手写算式核对预测，点击架构图和结果图查看原图。离线时保留整个 `demo/` 文件夹，直接打开 `index.html`。
+项目主页按摘要、模型架构、数据闭环、评测指标、选样消融、组件贡献、轻量化和发布回滚展开。可点选手写算式核对预测，切换三个计分方案和四种题型权重，逐步回放发布与回滚记录。离线时保留整个 `demo/` 文件夹，直接打开 `index.html`。
 
 进入「交互演示」后可在审校台模拟纠错、切换选样轮次、比较模型版本和测试权重。点击「全屏答辩演示」开始自动导览，左右方向键切换章节，按 F 切换全屏，按 A 播放或停止，按 ? 查看快捷键。
 
@@ -10,7 +10,14 @@
 
 从 30 页、240 题冷启动。YOLO26n 定位算式，PP-OCRv5 Server 转写，Label Studio 接收异常页面并导出修订。每轮分别训练两个模型，工程验收时比较多种组件组合，通过验证后成对切换版本。
 
-主页结果图由 [绘图脚本](figures/plot_project.py) 从独立确认的 CSV 重绘。安装 Matplotlib、SciencePlots 和思源宋体 CN 后运行 `python figures/plot_project.py`。网页字体是思源宋体 CN 的本地子集，见 [字体许可](demo/fonts/OFL.txt)。
+安装 Matplotlib、SciencePlots 和思源宋体 CN 后，运行 [三轮结果脚本](figures/plot_project.py) 和 [组件分析脚本](figures/plot_components.py)。后者用交叉组合复算两种替换顺序的平均贡献，读取实验保存的配对区间，生成四张图与供离线演示使用的 `study.js`。网页字体是思源宋体 CN 的本地子集，见 [字体许可](demo/fonts/OFL.txt)。
+
+~~~bash
+python figures/plot_project.py
+python figures/plot_components.py
+~~~
+
+选样分析使用 [组件交叉](results/组件交叉.csv)、[边际贡献](results/组件边际贡献.csv) 与 [补充对照](results/同种子同预算比较.csv)。[发布后复测](results/发布后48页效果.csv) 中的 48 页复用了测试页，只用于拆解单次发布效果。[早期轻量化](results/轻量化_CPU.csv) 使用同一次 Kaggle CPU 会话的 60 页测试，FP16 只用于存储。另一次 [FastAPI 回滚回放](results/回滚接口回放.csv) 用隔离测试客户端调用真实接口，页面只读回放记录。
 
 [推理入口](code/inference/run.py) · [训练与选样](code/a100/pages_v2/) · [发布与回滚](code/a100/pages_v2/desk/online/) · [实验账本](results/) · [演示样页](samples/) · [图表](figures/) · [SHA-256 校验](SHA256SUMS.txt)
 

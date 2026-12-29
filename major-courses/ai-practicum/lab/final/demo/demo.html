@@ -6,7 +6,7 @@
 <title>交互演示 · 整页手写作业识别与数据闭环</title>
 <meta name="description" content="深圳大学人工智能课程实训（2026 秋）。从一道 94.0% 高置信误读的手写算式出发，交互体验识别、纠错、回流审校、自主反馈配额选样与 A100 准入发布。">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="fonts/serif.css?v=2">
+<link rel="stylesheet" href="fonts/serif.css?v=3">
 <link rel="stylesheet" href="styles.css?v=2">
 <script defer src="data.js"></script>
 <script defer src="app.js"></script>
@@ -360,6 +360,9 @@
         </div>
 
         <div class="proof-inline">
+          <a class="btn-ghost small" href="index.html#metrics">评测指标与 F1 计算 ↗</a>
+          <a class="btn-ghost small" href="index.html#compact">轻量化对照 ↗</a>
+          <a class="btn-ghost small" href="index.html#rollback">回滚记录 ↗</a>
           <button type="button" class="btn-ghost small" data-shot="training">查看图 5 · 增量训练导出截图 ↗</button>
           <button type="button" class="btn-ghost small" data-shot="published">查看图 6 · A100 发布记录截图 ↗</button>
           <a class="btn-ghost small" href="media/validation.csv" download>下载 validation.csv ↓</a>
@@ -521,7 +524,7 @@
           </div>
           <p class="muted small">单独更换检测输出或识别器，定量拆解 +5.22 pp 究竟由谁贡献。</p>
           <div class="svg-wrap" id="chartAttribution"></div>
-          <p class="chart-foot">识别器主导了 <strong>+4.81 pp</strong>（16/16 种子全胜），检测端仅贡献 <strong>+0.41 pp</strong>。</p>
+          <p class="chart-foot">两种互换顺序取平均，识别端贡献 <strong>+4.81</strong> 个百分点，检测端贡献 <strong>+0.41</strong> 个百分点。<a href="index.html#attribution">查看四种组合与计算过程 ↗</a></p>
         </div>
 
         <div class="panel">
