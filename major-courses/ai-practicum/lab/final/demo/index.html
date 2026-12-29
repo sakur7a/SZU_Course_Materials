@@ -1,592 +1,164 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>整页手写作业识别与数据闭环</title>
-<meta name="description" content="深圳大学人工智能课程实训（2026 秋）。从一道 94.0% 高置信误读的手写算式出发，交互体验识别、纠错、回流审校、自主反馈配额选样与 A100 准入发布。">
-<link rel="icon" href="mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css">
-<script defer src="data.js"></script>
-<script defer src="app.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>整页手写作业识别与数据闭环 · 深圳大学</title>
+  <meta name="description" content="从一道被误读的手写算式出发，了解 YOLO26n 与 PP-OCRv5 如何协同识别整页作业，以及纠错反馈如何影响下一轮训练选样。">
+  <meta property="og:title" content="整页手写作业识别与数据闭环">
+  <meta property="og:image" content="https://sakur7a.github.io/SZU_Course_Materials/ai-practicum/lab/final/media/loop.png">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts/serif.css">
+  <link rel="stylesheet" href="paper.css">
+  <script defer src="data.js"></script>
+  <script defer src="paper.js"></script>
 </head>
 <body>
-
-<a class="skip-link" href="#main">跳到正文</a>
-
-<header class="topbar" id="topbar">
-  <div class="topbar-inner">
-    <a class="brand" href="#home" aria-label="回到顶部">
-      <img src="mark.svg" alt="" width="30" height="30">
-      <span class="brand-text">
-        <strong>整页手写作业识别</strong>
-        <span class="brand-sub">与数据闭环</span>
-      </span>
+<header id="home">
+  <div class="venue"><span class="szu">深圳大学</span><span>人工智能课程实训 · 2026 秋</span></div>
+  <h1>整页手写作业识别<span class="join">与</span><span class="accent">数据闭环</span></h1>
+  <p class="subtitle">从一道算式的纠错记录，到下一轮训练的选样决策</p>
+  <div class="resources">
+    <a class="button primary" href="demo.html">
+      <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M5 3.5v13l11-6.5Z" fill="currentColor"/></svg>交互演示
     </a>
-
-    <nav class="topnav" aria-label="页面章节">
-      <a href="#pipeline" data-nav="pipeline">闭环流程</a>
-      <a href="#workbench" data-nav="workbench">审校台</a>
-      <a href="#quota" data-nav="quota">反馈配额</a>
-      <a href="#gate" data-nav="gate">准入发布</a>
-      <a href="#compare" data-nav="compare">版本对比</a>
-      <a href="#results" data-nav="results">实验证据</a>
-    </nav>
-
-    <div class="topbar-actions">
-      <button type="button" class="btn-ghost" id="btnGuide" title="快捷键与演示说明（按 ?）">演示说明</button>
-      <a class="btn-outline" href="https://github.com/sakur7a/SZU_Course_Materials/tree/main/major-courses/ai-practicum/lab/final" target="_blank" rel="noopener">GitHub ↗</a>
-    </div>
+    <a class="button primary" href="https://github.com/sakur7a/SZU_Course_Materials/tree/main/major-courses/ai-practicum/lab/final">
+      <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m6 5-5 5 5 5m8-10 5 5-5 5M12 2 8 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>GitHub
+    </a>
   </div>
-  <div class="progress-rail" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+  <nav aria-label="项目目录">
+    <a class="button" href="#abstract">摘要</a>
+    <a class="button" href="#pipeline">模型架构</a>
+    <a class="button" href="#loop">数据闭环</a>
+    <a class="button" href="#results">消融与结果</a>
+  </nav>
 </header>
 
-<div class="autoplay-banner" id="autoplayBanner" hidden>
-  <span class="pulse-dot" aria-hidden="true"></span>
-  <span id="autoplayText">自动演示中</span>
-  <div class="autoplay-bar"><span id="autoplayBar"></span></div>
-  <button type="button" id="btnStopPlay">停止 (Esc)</button>
-</div>
-
-<main id="main">
-
-  <!-- HERO -->
-  <section id="home" class="hero" data-title="封面与高置信误读" data-seconds="14">
-    <div class="container hero-grid">
-      <div class="hero-copy">
-        <p class="eyebrow">
-          <span class="badge-dot"></span>
-          深圳大学 · 人工智能课程实训 · 2026 秋
-        </p>
-        <h1>整页手写作业识别<br>与数据闭环</h1>
-        <p class="hero-lead">
-          模型会很有把握地读错一道题。若只抽查低置信样本，第 05 框这种
-          <strong class="text-vermilion">94.0%</strong> 自信度的误读会直接漏网。
-          从这道题出发，看用户纠错如何驱动配额选样、增量训练与安全发布。
-        </p>
-
-        <div class="hero-cta">
-          <a href="#workbench" class="btn-primary">动手体验纠错闭环 →</a>
-          <button type="button" class="btn-secondary" id="btnStartTour">全屏答辩演示</button>
-        </div>
-
-        <dl class="kpi-strip" aria-label="核心实验指标">
-          <div class="kpi-item">
-            <dt>高置信误读</dt>
-            <dd class="mono text-vermilion">94.0%</dd>
-            <span class="kpi-note">0=2k+b ← D=2k+b</span>
-          </div>
-          <div class="kpi-item">
-            <dt>均衡集 R3 优势</dt>
-            <dd class="mono text-teal">+5.22 pp</dd>
-            <span class="kpi-note">14/16 胜 · CI [+2.46, +8.18]</span>
-          </div>
-          <div class="kpi-item">
-            <dt>4∶1 加权差值</dt>
-            <dd class="mono">−0.04 pp</dd>
-            <span class="kpi-note">优势依赖题型分布</span>
-          </div>
-          <div class="kpi-item">
-            <dt>验收集整页 F1</dt>
-            <dd class="mono text-cobalt">58.50%</dd>
-            <span class="kpi-note">较基准 54.43% (+4.07)</span>
-          </div>
-        </dl>
-      </div>
-
-      <div class="hero-visual">
-        <div class="teaser-card">
-          <div class="teaser-head">
-            <span class="mono small-label">03_含字母_普通.jpg · 768×768</span>
-            <span class="chip chip-live">点选任意框查看放大笔迹</span>
-          </div>
-          <div class="teaser-stage">
-            <div class="sheet-frame" id="heroSheet" aria-label="含字母示例 A 整页检测结果"></div>
-          </div>
-          <div class="teaser-inspector" id="heroInspector">
-            <div class="crop-wrap">
-              <canvas id="heroCropCanvas" width="320" height="104" aria-label="选中框手写笔迹放大"></canvas>
-              <span class="crop-tag" id="heroCropTag">框 05 · 原始笔迹</span>
-            </div>
-            <div class="compare-pair" id="heroCompare">
-              <div class="compare-col">
-                <span class="pair-label">模型读出</span>
-                <code class="pair-val text-vermilion" id="heroPred">0=2k+b</code>
-                <span class="pair-meta mono" id="heroConf">置信度 94.0%</span>
-              </div>
-              <div class="compare-arrow" aria-hidden="true">→</div>
-              <div class="compare-col">
-                <span class="pair-label" id="heroRightLabel">参考修订</span>
-                <code class="pair-val text-cobalt" id="heroGt">D=2k+b</code>
-                <span class="pair-meta" id="heroStatus">高置信错读</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <p class="caption-line">
-          <b>图 1 · 整页识别现场。</b> 8 个检测框中，第 05 框把字母 <code>D</code> 误读为数字 <code>0</code>，置信度却高于 90%。点击上方任意框可切换放大检查，或前往<a href="#workbench">交互审校台</a>体验上报。
-        </p>
-      </div>
+<main>
+  <section id="abstract">
+    <div class="narrow">
+      <h2>摘要</h2>
+      <p>手写的 <span class="math">D=2k+b</span> 被读成了 <span class="math">0=2k+b</span>，模型却给出了 <strong>94.0%</strong> 的识别置信度。只复查低置信度结果，就会漏掉这道题。我们把整页识别、用户纠错、人工审校和增量训练接在一起，让每次修订都能追溯到原始笔迹和当时的模型。</p>
+      <p>每轮只能多标注 6 页时，我们用上一版模型的错误分布决定各类作业的名额，再从同类中随机抽页。在数字页和含字母页各半的独立测试集上，第三轮整页 F1 比同池随机高 <strong>5.22 个百分点</strong>。按候选池原有的 4∶1 比例重新计分，两组几乎持平。</p>
+      <dl class="questions">
+        <div><dt>工程问题</dt><dd>怎样让用户这一次纠错，成为下一次模型训练可以使用的数据？</dd></div>
+        <div><dt>科研问题</dt><dd>假设每天收到了大量作业，但人工标注资源有限，我们应该优先标注哪些作业，才能让模型提升得更多？</dd></div>
+      </dl>
     </div>
   </section>
 
-  <!-- SECTION 1: CLOSED-LOOP ARCHITECTURE -->
-  <section id="pipeline" class="section section-alt" data-title="六步数据闭环" data-seconds="16">
-    <div class="container">
-      <div class="section-head reveal">
-        <span class="section-index">01</span>
-        <div>
-          <h2>一条可追踪、可回滚的数据闭环</h2>
-          <p>以“整页”为识别、反馈、选样与计分单位，打通线上错题发现到下一版权重准入。点击任意节点查看该环节的工程输入与证据边界。</p>
-        </div>
-      </div>
-
-      <div class="pipeline-shell reveal">
-        <div class="pipeline-track" role="tablist" aria-label="数据闭环六个环节" id="pipelineTrack"></div>
-        <div class="pipeline-loop-note" aria-hidden="true">
-          <svg viewBox="0 0 1000 32" preserveAspectRatio="none" class="loop-svg">
-            <path d="M 920 2 L 920 22 Q 920 28 912 28 L 88 28 Q 80 28 80 22 L 80 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 5"/>
-            <polygon points="80,2 75,10 85,10" fill="currentColor"/>
-          </svg>
-          <span>新版本上线后持续接收反馈，若指标异常可立即回滚上一版</span>
-        </div>
-        <div class="pipeline-detail" id="pipelineDetail" role="tabpanel" aria-live="polite"></div>
-      </div>
+  <section class="tint" id="pipeline">
+    <div class="wide">
+      <h2>识别流程与模型架构</h2>
+      <p class="lead">YOLO26n 在整页中定位算式，PP-OCRv5 Server 逐题转写。</p>
+      <figure>
+        <a class="enlarge" href="media/architecture.png">
+          <img src="media/architecture.png" width="1672" height="941" alt="两阶段推理架构。上方为整页检测，下方为单题转写，橙色箭头追踪同一道算式。">
+        </a>
+        <figcaption><strong>图 1　从整页到单题。</strong> 检测器融合不同尺度的特征，给出每道题的位置。系统沿橙色框裁出单题，缩放并补边至 48 × 320 像素。识别器用 PP-HGNetV2-B4 提取特征，经 SVTR 编码、CTC 解码，再将文字和置信度关联到原框。图中 94.3% 对应 <span class="math">320+4x=560</span> 这一题。</figcaption>
+      </figure>
     </div>
   </section>
 
-  <!-- SECTION 2: INTERACTIVE WORKBENCH -->
-  <section id="workbench" class="section" data-title="交互式审校与回流" data-seconds="24">
-    <div class="container">
-      <div class="section-head reveal">
-        <span class="section-index">02</span>
-        <div>
-          <h2>交互式整页审校台</h2>
-          <p>切换 4 张真实公开合成样页，点击错读框、勾选错误类型并提交修订。此处在浏览器内<strong>模拟回流队列与去重</strong>，下方附真实 Label Studio 截图与 18 页回放台账。</p>
+  <section id="loop">
+    <div class="wide">
+      <h2>从用户纠错到模型更新</h2>
+      <p class="lead">用户可以只指出一个错字，审校人员需要核对整张作业。</p>
+      <figure>
+        <a class="enlarge" href="media/loop.png">
+          <img loading="lazy" src="media/loop.png" width="1672" height="941" alt="数据闭环主图。整页识别、纠错反馈、按题型分配选样名额、审校与增量训练、验证发布，再回到识别。">
+        </a>
+        <figcaption><strong>图 2　数据闭环。</strong> 系统把原图、预测快照、模型版本和纠错建议一起送入 Label Studio。审校人员补齐漏框、删除重复框并核对文字。确认后，系统从同一份标注导出检测框和文字标签，分别用于训练两个模型。新版通过验证后才能上线，必要时可回滚。</figcaption>
+      </figure>
+
+      <div id="demo">
+        <h3>一次纠错如何进入训练集？</h3>
+        <p class="lead">点选作业上的检测框，核对笔迹与转写。切换步骤可查看系统运行时的截图。</p>
+        <div class="steps" role="group" aria-label="查看演示步骤">
+          <button aria-pressed="true" aria-controls="recognize">识别与纠错</button>
+          <button aria-pressed="false" aria-controls="feedback">反馈入队</button>
+          <button aria-pressed="false" aria-controls="review">整页审校</button>
+          <button aria-pressed="false" aria-controls="publish">训练与发布</button>
         </div>
-      </div>
-
-      <div class="workbench-card reveal">
-        <div class="wb-topbar">
-          <div class="wb-samples" id="wbSampleTabs" role="tablist" aria-label="选择演示样页"></div>
-          <div class="wb-toggles">
-            <label class="toggle-pill"><input type="checkbox" id="chkShowBoxes" checked> 检测框</label>
-            <label class="toggle-pill"><input type="checkbox" id="chkShowTruth" checked> 标出已知错题</label>
-            <label class="toggle-pill"><input type="checkbox" id="chkShowDup" checked> 高亮重复框</label>
-          </div>
-        </div>
-
-        <div class="wb-body">
-          <div class="wb-left">
-            <div class="wb-canvas-wrap">
-              <div class="sheet-frame" id="wbSheet"></div>
-            </div>
-            <div class="wb-canvas-foot">
-              <span id="wbSampleNote"></span>
-              <span class="mono" id="wbSampleMeta"></span>
-            </div>
-          </div>
-
-          <div class="wb-right">
-            <div class="wb-pane-head">
-              <strong>识别结果 <span class="mono" id="wbBoxCount">8</span> 框</strong>
-              <span class="muted">按检测序排列 · 置信度</span>
-            </div>
-            <div class="wb-list" id="wbRegionList" role="listbox" aria-label="检测框识别结果列表"></div>
-
-            <form class="wb-feedback" id="wbForm">
-              <div class="fb-head">
-                <strong>审校反馈 · <span id="wbSelLabel" class="mono">框 05</span></strong>
-                <div class="radio-row">
-                  <label><input type="radio" name="verdict" value="ok"> 整页正确</label>
-                  <label><input type="radio" name="verdict" value="err" checked> 有误</label>
+        <div class="replay">
+          <figure id="recognize">
+            <div class="sample stage">
+              <div id="sheet"><img loading="lazy" width="768" height="768" src="media/worksheet.jpg" alt="含字母的普通版式作业，共八道题。第 05 框位于左列第三行。"></div>
+              <div class="inspect" aria-live="polite" aria-atomic="true">
+                <div class="readout"><b id="which">第 05 框</b><span>识别置信度 <strong id="score">94.0%</strong></span></div>
+                <svg id="crop" viewBox="86 415 229 91" role="img" aria-label="所选算式的原始笔迹">
+                  <image href="media/worksheet.jpg" width="768" height="768"/>
+                </svg>
+                <div class="transcript">
+                  <div>模型转写<b class="math" id="predicted">0=2k+b</b></div>
+                  <div>参考标注<b class="math" id="expected">D=2k+b</b></div>
                 </div>
+                <a class="small-link" id="try" href="demo.html#workbench">在审校台核对这道题 <span aria-hidden="true">↗</span></a>
               </div>
-
-              <div class="tag-row" id="wbTags">
-                <label class="tag-check"><input type="checkbox" value="文字错误" checked> 文字错误</label>
-                <label class="tag-check"><input type="checkbox" value="漏检"> 漏检</label>
-                <label class="tag-check"><input type="checkbox" value="误检"> 误检</label>
-                <label class="tag-check"><input type="checkbox" value="模糊"> 模糊</label>
-                <label class="tag-check"><input type="checkbox" value="旋转"> 旋转</label>
-              </div>
-
-              <div class="fb-input-wrap">
-                <label for="wbCorrectionInput" class="sr-only">修正后的算式文本</label>
-                <input id="wbCorrectionInput" type="text" class="mono" autocomplete="off" spellcheck="false" placeholder="输入修正后的算式…">
-                <button type="button" class="btn-fill" id="btnFillGt" hidden>填入参考值</button>
-              </div>
-
-              <div class="fb-actions">
-                <button type="submit" class="btn-primary btn-block" id="btnSubmitFb">提交并模拟回流到标注队列</button>
-                <button type="button" class="btn-ghost small" id="btnResetQueue">重置队列</button>
-              </div>
-              <p class="wb-hint" id="wbHint">
-                离线演练提示：当前模型为 <code>r3-quota</code>（公开合成候选池，不计入独立测试）。
-              </p>
-            </form>
-          </div>
-        </div>
-
-        <div class="wb-queue" id="wbQueue" aria-live="polite">
-          <div class="queue-stats">
-            <span class="queue-title">模拟回流队列</span>
-            <span>待标注 <strong class="mono" id="qPending">0</strong></span>
-            <span>去重合并 <strong class="mono" id="qMerged">0</strong></span>
-            <span>快照状态 <strong class="mono" id="qSnapshot">未入队</strong></span>
-            <span class="chip chip-sim">浏览器端模拟演练</span>
-          </div>
-          <div class="queue-list" id="wbQueueList">
-            <p class="queue-empty">在上方点选一个错读框并点击提交，即可生成含原图摘要、模型版本与修订 diff 的回流任务。</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Real Evidence Proof Strip -->
-      <div class="proof-strip reveal">
-        <div class="proof-head">
-          <h3>真实系统运行证据（点击放大）</h3>
-          <button type="button" class="btn-ghost small" id="btnReplayLedger">查看 18 页回放台账</button>
-        </div>
-        <div class="proof-grid">
-          <figure class="proof-card">
-            <button type="button" class="proof-thumb crop-rec" data-shot="recognition" aria-label="放大审校台纠错截图">
-              <img src="media/recognition.png" alt="真实审校台标记框 05 文字错误并填写 D=2k+b">
-            </button>
-            <figcaption><b>图 2 · 审校台实测</b>　第 05 框原预测与用户修订并存保存，可对照原图复核。</figcaption>
+            </div>
+            <figcaption><strong>识别与纠错。</strong> 这页作业来自候选池。第三轮反馈配额模型找到了全部 8 道题，其中 4 道转写正确。第 05 框把字母 D 读成了数字 0。<a class="raw" href="media/recognition.png">查看原始截图</a></figcaption>
           </figure>
-          <figure class="proof-card">
-            <button type="button" class="proof-thumb crop-ret" data-shot="return" aria-label="放大 Label Studio 回执截图">
-              <img src="media/return.png" alt="平台返回真实任务 #75，待标注 0 变为 1">
-            </button>
-            <figcaption><b>图 3 · 平台回执 #75</b>　真实 API 写入待标注队列（<code>0 → 1</code>），绑定原图与预测快照。</figcaption>
+          <figure id="feedback" hidden>
+            <div class="stage">
+              <a class="enlarge" href="media/return.png"><img loading="lazy" src="media/return.png" width="1366" height="948" alt="用户修订首字母后，Label Studio 返回任务 75，待标注从 0 变为 1。"></a>
+            </div>
+            <figcaption><strong>反馈入队。</strong> 用户将数字 0 改回字母 D 后，Label Studio 返回了任务 #75。此时队列新增 1 页待审作业，模型权重保持不变。同一页的多条反馈会合并到一个待办任务。</figcaption>
           </figure>
-          <figure class="proof-card">
-            <button type="button" class="proof-thumb" data-shot="studio" aria-label="放大 Label Studio 整页审校记录">
-              <img src="media/studio.png" alt="Label Studio 中已核对的 8 道手写算式">
-            </button>
-            <figcaption><b>图 4 · 整页审校记录</b>　公开参考标注模拟修订，3 轮共导出 18 页、144 题。</figcaption>
+          <figure id="review" hidden>
+            <div class="stage">
+              <a class="enlarge" href="media/studio.png"><img loading="lazy" src="media/studio.png" width="1350" height="904" alt="Label Studio 中的整页作业、检测框和逐题转写。"></a>
+            </div>
+            <figcaption><strong>整页审校。</strong> 在另一批回放中，系统用公开参考标注模拟修订，实际调用平台接口，分三轮导出了 18 页、144 题的框和文字。只有完成审校的页面才能进入训练集。</figcaption>
+          </figure>
+          <figure id="publish" hidden>
+            <div class="stage">
+              <div class="stack">
+                <a class="enlarge" href="media/training.png"><img loading="lazy" src="media/training.png" width="1246" height="254" alt="增量训练任务及数据快照。"></a>
+                <a class="enlarge" href="media/published.png"><img loading="lazy" src="media/published.png" width="1246" height="508" alt="五种组件组合在 30 页验证集上的成绩和发布记录。"></a>
+              </div>
+            </div>
+            <figcaption><strong>训练与发布。</strong> 独立工程验收新增 48 页模拟修订，累计训练 96 页。双模型更新后文字准确率下降，最终保留原检测器、过滤重复框并更新识别器。30 页验证集上的整页 F1 从 54.43% 提高到 58.50%。</figcaption>
           </figure>
         </div>
+        <p class="demo-note">演示使用保存的模型预测与实测截图。<a href="demo.html">完整交互演示</a>可在浏览器内模拟提交反馈、比较选样策略和切换模型版本。</p>
       </div>
     </div>
   </section>
 
-  <!-- SECTION 3: FEEDBACK QUOTA EXPLORER -->
-  <section id="quota" class="section section-alt" data-title="自主反馈配额选样" data-seconds="28">
-    <div class="container">
-      <div class="section-head reveal">
-        <span class="section-index">03</span>
-        <div>
-          <h2>为什么“按题型配额”优于“直接挑错页”？</h2>
-          <p>直接按错误总数排序容易挤进大量重复框、模糊笔迹页面（十二对诊断中末轮仅 +1.28 pp，区间跨零）。<strong>自主反馈配额</strong>将“补哪类题”与“这类里选哪页”拆开：每轮按上一版模型出错最多的 3 页估计题型占比，再在同版式×题型内随机抽页。</p>
-        </div>
+  <section class="tint" id="results">
+    <div class="wide">
+      <h2>消融实验与结果</h2>
+      <p class="lead">每轮从 50 页候选作业里选 6 页，哪些页值得标注？</p>
+      <div class="narrow">
+        <p>我们用 HME100K 公开笔迹合成整页作业，用参考标注模拟漏检、误检和错读反馈。三组从相同的 30 页纯数字作业、240 道题起步，每轮各选 3 张普通页和 3 张方格页，连续训练三轮。</p>
+        <p><strong>同池随机</strong>只按版式抽页。<strong>固定均分</strong>每轮选 3 张数字页和 3 张含字母页。<strong>反馈配额</strong>在每种版式里统计上一版模型出错最多的 3 页属于哪些题型，据此分配名额，再从相应题型中随机抽页。</p>
       </div>
-
-      <div class="panel reveal">
-        <div class="controls-bar">
-          <div class="segmented" id="quotaRoundTabs" role="tablist" aria-label="选择选样轮次"></div>
-          <div class="seed-picker">
-            <button type="button" class="pill-btn active" id="btnSeedMean">16 种子均值</button>
-            <button type="button" class="pill-btn" id="btnSeed610001">种子 610001</button>
-            <label class="select-wrap" aria-label="切换具体种子">
-              <select id="quotaSeedSelect"></select>
-            </label>
-          </div>
+      <figure class="results-figure">
+        <div class="charts">
+          <a class="enlarge" href="media/rounds.png"><img src="media/rounds.png" loading="lazy" width="1440" height="1040" alt="三轮整页 F1。第三轮同池随机为 36.74%，反馈配额为 41.96%，固定均分为 42.45%。"></a>
+          <a class="enlarge" href="media/effects.png"><img src="media/effects.png" loading="lazy" width="1440" height="1040" alt="反馈配额相对同池随机的末轮差值。含字母页增加 13.98 个百分点，数字页减少 3.55 个百分点。两类各半时增加 5.22 个百分点，按四比一加权时减少 0.04 个百分点。"></a>
         </div>
-
-        <div class="quota-grid">
-          <div class="quota-bars" id="quotaBars" aria-live="polite"></div>
-          <div class="quota-aside">
-            <h4>每轮预算与分布对照</h4>
-            <div class="mini-legend">
-              <span><i class="swatch swatch-letter"></i>含字母页</span>
-              <span><i class="swatch swatch-digit"></i>纯数字页</span>
-            </div>
-            <p id="quotaExplain" class="muted"></p>
-            <div class="budget-box" id="quotaBudgetBox"></div>
-          </div>
-        </div>
-
-        <div class="seed-matrix-wrap">
-          <div class="subhead-row">
-            <h4>16 对种子抽样分布（每格 = 1 个独立种子）</h4>
-            <span class="muted small" id="matrixSubtitle">自主反馈配额 vs 同池随机 · 含字母页数</span>
-          </div>
-          <div class="svg-wrap" id="quotaMatrixSvg"></div>
-        </div>
+        <figcaption><strong>图 3　选样策略与题型比例。</strong> 48 页独立测试，16 对随机种子。检测框与参考框的交并比至少为 0.5 且整串文字正确，才算命中。线段表示差值的配对 95% 置信区间。4∶1 结果仅对同一批预测重新加权。</figcaption>
+      </figure>
+      <div class="narrow findings">
+        <p><strong>补足含字母页带来了多少收益？</strong> 两类各半时，反馈配额的第三轮 F1 为 41.96%，同池随机为 36.74%。16 对实验中，反馈配额胜出 14 对。去掉反馈、固定均分名额后，F1 达到 42.45%。实验未能证明动态配额优于固定均分。</p>
+        <p><strong>提升来自哪一个模型？</strong> 在同一种子下交叉替换检测输出与识别器，5.22 个百分点的平均增益中，识别端贡献 4.81 个百分点，检测端贡献 0.41 个百分点。含字母页的改善伴随数字页的下降，按数字页占八成的候选池比例计分时，整体优势随之消失。</p>
+      </div>
+      <div class="more">
+        <a href="demo.html#results">交互查看实验结果 ↗</a>
+        <a href="https://github.com/sakur7a/SZU_Course_Materials/tree/main/major-courses/ai-practicum/lab/final/results">逐轮实验数据 ↗</a>
       </div>
     </div>
   </section>
-
-  <!-- SECTION 4: TRAINING, GATE & IMAGING ROBUSTNESS -->
-  <section id="gate" class="section" data-title="增量训练与准入闸门" data-seconds="22">
-    <div class="container">
-      <div class="section-head reveal">
-        <span class="section-index">04</span>
-        <div>
-          <h2>A100 增量训练与自动准入闸门</h2>
-          <p>平台导出两批审校数据（共 48 页）合并既有样本增至 96 页、768 题。只有同时满足四条硬指标的候选模型才允许上线；若双模型联合微调导致文字准确率下降，则直接拦截。</p>
-        </div>
-      </div>
-
-      <div class="panel reveal">
-        <div class="controls-bar">
-          <div class="segmented" id="gateJobTabs" role="tablist" aria-label="选择 A100 验证任务"></div>
-          <div class="gate-rules" aria-label="四条自动准入规则">
-            <span class="rule-chip">mAP@0.5 ≥ 基准</span>
-            <span class="rule-chip">文字准确率 ≥ 基准</span>
-            <span class="rule-chip">整页 F1 &gt; 基准</span>
-            <span class="rule-chip">P95 ≤ 1.2× 基准</span>
-          </div>
-        </div>
-
-        <div class="gate-summary" id="gateSummary" aria-live="polite"></div>
-        <div class="table-scroll">
-          <table class="data-table" id="gateTable">
-            <thead>
-              <tr>
-                <th>候选组合</th>
-                <th>mAP@0.5</th>
-                <th>文字准确率</th>
-                <th>整页 F1</th>
-                <th>P95 时延</th>
-                <th>准入判定</th>
-              </tr>
-            </thead>
-            <tbody id="gateTableBody"></tbody>
-          </table>
-        </div>
-
-        <div class="proof-inline">
-          <button type="button" class="btn-ghost small" data-shot="training">查看图 5 · 增量训练导出截图 ↗</button>
-          <button type="button" class="btn-ghost small" data-shot="published">查看图 6 · A100 发布记录截图 ↗</button>
-          <a class="btn-ghost small" href="media/validation.csv" download>下载 validation.csv ↓</a>
-        </div>
-      </div>
-
-      <div class="two-col reveal" style="margin-top:24px">
-        <div class="panel">
-          <div class="subhead-row">
-            <h3>发布后 48 页分项拆解</h3>
-            <span class="chip chip-ok">误检 38 → 1</span>
-          </div>
-          <p class="muted small">拆解重复框过滤（NMS）与仅更新识别器各自对 48 页复核集的贡献。</p>
-          <div id="postPubChart" class="stack-bars"></div>
-        </div>
-
-        <div class="panel">
-          <div class="subhead-row">
-            <h3>成像扰动稳健性</h3>
-            <span class="muted small">同条件新减旧 F1</span>
-          </div>
-          <p class="muted small">在暗光、模糊与降分辨率压缩下，发布版相对发布前仍维持 +5.63 至 +6.58 pp。</p>
-          <div id="perturbChart" class="perturb-list"></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTION 5: INTERACTIVE VERSION COMPARISON -->
-  <section id="compare" class="section section-alt" data-title="四版本同页对比" data-seconds="26">
-    <div class="container">
-      <div class="section-head reveal">
-        <span class="section-index">05</span>
-        <div>
-          <h2>四代模型同页实测对比</h2>
-          <p>在同一张无损数字方格页（<code>numbers.png</code>）上追踪检测框与转写的演化。第 2 题手写 <code>10−(−25)=35</code> 经历了从括号误读、重复框冲突到最终去重保留正确框的全过程；右列第 3 题仍为漏检残余。</p>
-        </div>
-      </div>
-
-      <div class="panel reveal">
-        <div class="controls-bar">
-          <div class="segmented" id="verTabs" role="tablist" aria-label="切换模型版本"></div>
-          <label class="toggle-pill"><input type="checkbox" id="chkDiffMode"> 并排对比 (r0 vs live)</label>
-        </div>
-
-        <div class="compare-layout" id="compareLayout">
-          <div class="compare-stage-wrap" id="compareSingle">
-            <div class="sheet-frame" id="verSheet"></div>
-            <p class="muted small stage-foot" id="verSummary"></p>
-          </div>
-
-          <div class="compare-side" id="compareSide">
-            <div class="focus-card">
-              <div class="focus-head">
-                <span class="mono small-label">焦点第 2 题 · 10−(−25)=35</span>
-                <span id="q2Badge" class="chip"></span>
-              </div>
-              <canvas id="q2CropCanvas" width="380" height="96" aria-label="第 2 题手写笔迹放大"></canvas>
-              <div id="q2Readings" class="q2-readings"></div>
-            </div>
-
-            <div class="ver-list-head">
-              <strong>整页检测明细（<span class="mono" id="verBoxCount"></span> 框）</strong>
-              <span class="muted small">点击定位</span>
-            </div>
-            <div class="wb-list ver-list" id="verList"></div>
-          </div>
-        </div>
-
-        <div class="diff-grid" id="diffGrid" hidden>
-          <div class="diff-col">
-            <div class="diff-head">
-              <strong>冷启动 r0</strong>
-              <span class="chip chip-bad">10 框 · 重复框 + 括号误读</span>
-            </div>
-            <div class="sheet-frame" id="diffSheetR0"></div>
-          </div>
-          <div class="diff-col">
-            <div class="diff-head">
-              <strong>最终发布 live-462cfb5ebd3b</strong>
-              <span class="chip chip-ok">7 框 · 去重且读出括号</span>
-            </div>
-            <div class="sheet-frame" id="diffSheetLive"></div>
-          </div>
-          <p class="diff-note muted small">
-            <b>图 7 · 诚实残余提示：</b> 去重后重复框被清理，<code>10-(-25)=35</code> 仅保留 1 份正确结果；但右列第 3 题（<code>=12-1+15-1+18-1</code>）在 <code>live</code> 版本仍被漏检。
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTION 6: EXPERIMENT EVIDENCE & CHARTS -->
-  <section id="results" class="section" data-title="实验结果与边界" data-seconds="32">
-    <div class="container">
-      <div class="section-head reveal">
-        <span class="section-index">06</span>
-        <div>
-          <h2>独立测试集实验证据与稳健性复核</h2>
-          <p>共享 30 页（240 题）冷启动，每轮每支仅新增 6 页。冻结 16 对独立种子 × 3 轮 = 144 个续训检查点，并在独立 48 页（24 数字 + 24 含字母）上评分。切换下方口径，实时检视优势来源与失效边界。</p>
-        </div>
-      </div>
-
-      <div class="panel reveal">
-        <div class="controls-bar wrap">
-          <div class="segmented" id="sliceTabs" role="tablist" aria-label="切换测试口径"></div>
-          <span class="slice-desc" id="sliceDesc"></span>
-        </div>
-
-        <div class="charts-grid">
-          <div class="chart-card">
-            <div class="chart-head">
-              <h3>整页 F1 演进曲线</h3>
-              <div class="mini-legend">
-                <span><i class="dot-line c-teal"></i>自主反馈配额</span>
-                <span><i class="dot-line c-cobalt"></i>固定均分</span>
-                <span><i class="dot-line c-gray"></i>同池随机</span>
-              </div>
-            </div>
-            <div class="svg-wrap" id="chartTrajectory"></div>
-            <p class="chart-foot" id="trajFoot"></p>
-          </div>
-
-          <div class="chart-card">
-            <div class="chart-head">
-              <h3>16 对种子差值分布（反馈 − 随机）</h3>
-              <div class="mini-tabs" id="deltaRoundTabs" aria-label="选择差值轮次"></div>
-            </div>
-            <div class="svg-wrap" id="chartSeedForest"></div>
-            <p class="chart-foot" id="forestFoot"></p>
-          </div>
-        </div>
-
-        <div class="table-scroll" style="margin-top:22px">
-          <table class="data-table" id="resultsTable">
-            <thead>
-              <tr>
-                <th>策略（每轮 +6 页）</th>
-                <th>R1 F1</th>
-                <th>R2 F1</th>
-                <th>R3 F1</th>
-                <th>R3 较随机差值</th>
-                <th>95% 配对区间</th>
-                <th>胜场</th>
-              </tr>
-            </thead>
-            <tbody id="resultsTableBody"></tbody>
-          </table>
-        </div>
-        <p class="finding-callout" id="findingCallout" aria-live="polite"></p>
-      </div>
-
-      <!-- Review17 Deep Controls & Attribution -->
-      <div class="two-col reveal" style="margin-top:24px">
-        <div class="panel">
-          <div class="subhead-row">
-            <h3>组件正交替换贡献（R3 均衡集）</h3>
-            <span class="muted small">反馈配额 − 原随机</span>
-          </div>
-          <p class="muted small">单独更换检测输出或识别器，定量拆解 +5.22 pp 究竟由谁贡献。</p>
-          <div class="svg-wrap" id="chartAttribution"></div>
-          <p class="chart-foot">识别器主导了 <strong>+4.81 pp</strong>（16/16 种子全胜），检测端仅贡献 <strong>+0.41 pp</strong>。</p>
-        </div>
-
-        <div class="panel">
-          <div class="subhead-row">
-            <h3>答辩补做多基线对照（R3 均衡集）</h3>
-            <span class="muted small">95% 配对区间（百分点）</span>
-          </div>
-          <p class="muted small">补充第二次随机、按比例配额、与 25% 稀疏反馈事件保留，检验结论稳健性。</p>
-          <div class="svg-wrap" id="chartControls"></div>
-        </div>
-      </div>
-
-      <!-- Honest Limitations -->
-      <div class="boundaries reveal">
-        <article class="boundary-item">
-          <span class="boundary-tag">边界 01 · 数据与反馈来源</span>
-          <h3>模拟修订 ≠ 真人分布</h3>
-          <p>样页与评测集由公开 HME100K 合成。18 页回放、48 页增量训练与主实验中的错误事件均采用公开参考标注模拟，不能直接外推至真实课堂手写分布。</p>
-        </article>
-        <article class="boundary-item">
-          <span class="boundary-tag">边界 02 · 题型分布依赖</span>
-          <h3>收益来自覆盖均衡</h3>
-          <p>均衡集上反馈配额领先 5.22 pp，但按候选池 4∶1 比例加权后差值为 −0.04 pp，且纯数字页存在 −3.55 pp 代价；已知目标分布时，直接固定均分（42.45%）略高。</p>
-        </article>
-        <article class="boundary-item">
-          <span class="boundary-tag">边界 03 · 评测隔离原则</span>
-          <h3>不同任务不可横比</h3>
-          <p>历史纯数字版（每轮 +30 页，F1 约 85%）与含字母确认版（每轮 +6 页，F1 约 42%）难度、预算均不同，不能直接横比。测试集严禁参与训练、选样或部署准入。</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
 </main>
 
-<footer class="site-footer">
-  <div class="container footer-inner">
-    <div>
-      <div class="footer-brand">
-        <img src="mark.svg" alt="" width="24" height="24">
-        <strong>整页手写作业识别与数据闭环</strong>
-      </div>
-      <p class="muted small">深圳大学 · 人工智能课程实训（2026 秋） · 离线交互重制演示版</p>
-    </div>
-    <div class="footer-links">
-      <button type="button" id="btnProtocol">实验协议说明</button>
-      <button type="button" id="btnFooterGuide">快捷键与自动播放</button>
-      <a href="media/validation.csv" download>validation.csv</a>
-      <a href="https://github.com/sakur7a/SZU_Course_Materials/tree/main/major-courses/ai-practicum/lab/final" target="_blank" rel="noopener">GitHub 源码 ↗</a>
-      <a href="#home">回到顶部 ↑</a>
-    </div>
-  </div>
-</footer>
-
-<dialog id="modal" class="modal" aria-labelledby="modalTitle">
-  <div class="modal-head">
-    <strong id="modalTitle"></strong>
-    <div class="modal-actions">
-      <button type="button" class="btn-ghost small" id="modalZoom" hidden>放大原图</button>
-      <button type="button" class="btn-ghost small" id="modalClose">关闭 (Esc)</button>
-    </div>
-  </div>
-  <div class="modal-body" id="modalBody"></div>
+<footer>深圳大学 · 人工智能课程实训 <span aria-hidden="true">/</span> 页面设计参考 <a href="https://mrt-cvpr.github.io/">MRT</a> <span aria-hidden="true">/</span> <a href="#home">回到顶部 ↑</a></footer>
+<dialog id="viewer" aria-label="查看原图">
+  <div class="tools"><button id="zoom" type="button">放大</button><button id="close" type="button" autofocus>关闭</button></div>
+  <div class="viewport"><img id="original" alt=""></div>
 </dialog>
-
-<div class="chart-tooltip" id="tooltip" role="tooltip" hidden></div>
-
 </body>
 </html>

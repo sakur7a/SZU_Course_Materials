@@ -1,0 +1,16 @@
+/* Renamed, unmodified glyphs from Source Han Serif CN 2.003. See OFL.txt. */
+@font-face {
+  font-family: "Worksheet Serif";
+  src: url("regular.woff2") format("woff2");
+  font-weight: 400 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Worksheet Serif";
+  src: url("bold.woff2") format("woff2");
+  font-weight: 600 900;
+  font-display: swap;
+}
+:root {
+  --song: "Worksheet Serif", "Source Han Serif CN", "Source Han Serif SC", "Noto Serif SC", "Songti SC", SimSun, serif;
+}

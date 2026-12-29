@@ -1,12 +1,16 @@
 # 课程大作业 · 整页作业识别与数据闭环
 
-**[打开答辩演示](https://sakur7a.github.io/SZU_Course_Materials/ai-practicum/lab/final/)** · [网页源码](demo/) · [增量训练验证记录](demo/media/validation.csv)
+**[项目主页](https://sakur7a.github.io/SZU_Course_Materials/ai-practicum/lab/final/)** · [交互演示](https://sakur7a.github.io/SZU_Course_Materials/ai-practicum/lab/final/demo.html) · [网页源码](demo/) · [增量训练验证记录](demo/media/validation.csv)
 
-点击「开始演示」进入全屏，左右方向键切换章节，按 F 切换全屏，点击截图查看原图。按 A 自动播放或停止，按 ? 查看演示说明。从首页播放约 4 分钟，包含三轮选样、四版模型和两种测试权重。离线时保留整个 `demo/` 文件夹，直接打开 `index.html`。
+项目主页按摘要、模型架构、数据闭环和消融实验展开。可点选手写算式核对预测，点击架构图和结果图查看原图。离线时保留整个 `demo/` 文件夹，直接打开 `index.html`。
+
+进入「交互演示」后可在审校台模拟纠错、切换选样轮次、比较模型版本和测试权重。点击「全屏答辩演示」开始自动导览，左右方向键切换章节，按 F 切换全屏，按 A 播放或停止，按 ? 查看快捷键。
 
 网页用实测截图和预测记录展示流程，无需启动模型或标注服务。任务 #75 展示反馈入队，审校回放与增量训练来自不同批次，均使用公开参考标注模拟修订。发布环节的 30 页验证集用于工程验收，选样对照实验另用 48 页独立测试集。
 
-从 30 页、240 题冷启动。YOLO26n 定位算式，PP-OCRv5 Server 转写，Label Studio 接收异常页面并导出修订。每轮更新两个模型，通过验证后成对切换版本。
+从 30 页、240 题冷启动。YOLO26n 定位算式，PP-OCRv5 Server 转写，Label Studio 接收异常页面并导出修订。每轮分别训练两个模型，工程验收时比较多种组件组合，通过验证后成对切换版本。
+
+主页结果图由 [绘图脚本](figures/plot_project.py) 从独立确认的 CSV 重绘。安装 Matplotlib、SciencePlots 和思源宋体 CN 后运行 `python figures/plot_project.py`。网页字体是思源宋体 CN 的本地子集，见 [字体许可](demo/fonts/OFL.txt)。
 
 [推理入口](code/inference/run.py) · [训练与选样](code/a100/pages_v2/) · [发布与回滚](code/a100/pages_v2/desk/online/) · [实验账本](results/) · [演示样页](samples/) · [图表](figures/) · [SHA-256 校验](SHA256SUMS.txt)
 

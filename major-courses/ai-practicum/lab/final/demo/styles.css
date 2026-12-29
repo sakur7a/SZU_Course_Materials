@@ -36,8 +36,8 @@
   --shadow-card: 0 1px 2px rgba(22, 26, 32, 0.04), 0 10px 30px -14px rgba(22, 26, 32, 0.11);
   --shadow-pop: 0 12px 36px -8px rgba(22, 26, 32, 0.18);
 
-  --sans: "PingFang SC", "HarmonyOS Sans SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
-  --mono: "Cascadia Mono", "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, ui-monospace, monospace;
+  --sans: var(--song);
+  --mono: "Cascadia Mono", "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, var(--song);
 }
 
 *, *::before, *::after {
@@ -46,6 +46,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 62px;
   font-size: 16px;
 }
 
@@ -1989,7 +1990,7 @@ button {
   .charts-grid,
   .quota-grid,
   .pipeline-detail {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .wb-left {
     border-right: 0;
@@ -2012,6 +2013,16 @@ button {
 
 @media (max-width: 720px) {
   .container { width: min(100% - 26px, 1220px); }
+  .topbar-inner { gap: 8px; justify-content: space-between }
+  .wb-canvas-foot, .wb-pane-head, .wb-hint { overflow-wrap: anywhere }
+  .wb-pane-head { flex-wrap: wrap; gap: 4px }
+  .fb-input-wrap { flex-wrap: wrap }
+  .fb-input-wrap input { flex-basis: 9em }
+  .wb-list { flex-basis: 260px }
+  .region-row { gap: 6px; padding-inline: 3px }
+  .wb-feedback, .wb-pane-head { padding-inline: 12px }
+  .fb-actions button { white-space: normal }
+  .queue-item { overflow-wrap: anywhere }
   .brand-sub { display: none; }
   .kpi-strip { grid-template-columns: 1fr 1fr; gap: 14px; }
   .teaser-inspector { grid-template-columns: 1fr; }
@@ -2023,4 +2034,8 @@ button {
   .section-index { justify-self: start; }
   .fb-actions { grid-template-columns: 1fr; }
   .queue-stats .chip-sim { margin-left: 0; }
+}
+@media (max-width: 365px) {
+  .topbar-actions .btn-outline { display: none }
+  .hero-cta > * { max-width: 100%; white-space: normal }
 }

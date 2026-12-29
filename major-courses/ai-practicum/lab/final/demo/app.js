@@ -295,7 +295,10 @@
      Section 2: Interactive Offline Workbench
      ------------------------------------------------------------------------ */
   let wbSampleIdx = 0;
-  let wbBoxIdx = D.samples[0].default_box;
+  // The project overview links to a specific detection on the first worksheet.
+  const requestedBox = Number(new URLSearchParams(location.search).get('box')) - 1;
+  let wbBoxIdx = Number.isInteger(requestedBox) && D.samples[0].regions[requestedBox]
+    ? requestedBox : D.samples[0].default_box;
   let simQueue = [];
   let simMergedCount = 0;
   let simTaskSeq = 76;
@@ -375,6 +378,13 @@
 
     // Sync feedback form
     const r = sample.regions[wbBoxIdx];
+    const selected = list.querySelector('[aria-selected="true"]');
+    if (selected) {
+      const offset = selected.getBoundingClientRect().top - list.getBoundingClientRect().top;
+      if (offset < 0 || offset + selected.offsetHeight > list.clientHeight) {
+        list.scrollTop += offset - (list.clientHeight - selected.offsetHeight) / 2;
+      }
+    }
     $('wbSelLabel').textContent = `框 ${pad2(wbBoxIdx + 1)}`;
     $('wbCorrectionInput').value = r.text;
     const fillBtn = $('btnFillGt');
