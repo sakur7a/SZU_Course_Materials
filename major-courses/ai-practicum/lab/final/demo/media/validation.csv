@@ -1,0 +1,14 @@
+﻿任务,状态,设备,组合,mAP50%,匹配框文字准确率%,整页F1%,P95毫秒
+live-982d096cd128,rejected,A100 0,parent,95.3053,62.6866,54.4276,83.08
+live-982d096cd128,rejected,A100 0,update,96.2517,62.3318,55.2684,80.02
+live-982d096cd128,rejected,A100 0,ocr-only,95.3053,61.194,53.1317,66.29
+live-982d096cd128,rejected,A100 0,det-only,96.2517,60.5381,53.6779,81.18
+live-823567b01180,rejected,A100 0,parent,95.3053,62.6866,54.4276,78.5
+live-823567b01180,rejected,A100 0,update,96.2688,61.435,54.4732,75.61
+live-823567b01180,rejected,A100 0,ocr-only,95.3053,62.6866,54.4276,71.13
+live-823567b01180,rejected,A100 0,det-only,96.2688,60.5381,53.6779,85.83
+live-462cfb5ebd3b,published,A100 0,parent,95.3053,62.6866,54.4276,70.74
+live-462cfb5ebd3b,published,A100 0,update,99.9629,60.9524,56.8889,69.22
+live-462cfb5ebd3b,published,A100 0,ocr-only,99.8886,64.1791,58.5034,64.94
+live-462cfb5ebd3b,published,A100 0,det-only,99.9629,60.0,56.0,64.74
+live-462cfb5ebd3b,published,A100 0,parent-nms,99.8886,62.6866,57.1429,81.25
