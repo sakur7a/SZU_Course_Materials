@@ -34,8 +34,8 @@
   </div>
   <nav aria-label="项目目录">
     <a class="button" href="#abstract">摘要</a>
-    <a class="button" href="#pipeline">模型架构</a>
     <a class="button" href="#loop">数据闭环</a>
+    <a class="button" href="#pipeline">模型架构</a>
     <a class="button" href="#sampling">模型训练</a>
     <a class="button" href="#metrics">评测指标</a>
     <a class="button" href="#results">消融实验</a>
@@ -58,28 +58,15 @@
     </div>
   </section>
 
-  <section class="tint" id="pipeline">
-    <div class="wide">
-      <h2>识别流程与模型架构</h2>
-      <p class="lead">YOLO26n 在整页中定位算式，PP-OCRv5 Server 逐题转写。</p>
-      <figure>
-        <a class="enlarge" href="media/architecture.png">
-          <img src="media/architecture.png" width="1672" height="941" alt="两阶段推理架构。上方为整页检测，下方为单题转写，橙色箭头追踪同一道算式。">
-        </a>
-        <figcaption><strong>图 1　从整页到单题。</strong> 检测器融合不同尺度的特征，用 bbox（bounding box）标出每道题的位置。系统沿橙色 bbox 裁出单题，缩放并补边至 48 × 320 像素。识别器用 PP-HGNetV2-B4 提取特征，经 SVTR 编码、CTC 解码，再将文字和置信度关联到原来的 bbox。图中 94.3% 对应 <span class="math">320+4x=560</span> 这一题。</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section id="loop">
+  <section class="tint" id="loop">
     <div class="wide">
       <h2>从用户纠错到模型更新</h2>
       <p class="lead">用户可以只指出一个错字，审校人员需要核对整张作业。</p>
       <figure>
         <a class="enlarge" href="media/loop.png">
-          <img loading="lazy" src="media/loop.png" width="1672" height="941" alt="数据闭环主图。整页识别、纠错反馈、按题型分配选样名额、审校与增量训练、验证发布，再回到识别。">
+          <img src="media/loop.png" width="1672" height="941" alt="数据闭环主图。整页识别、纠错反馈、按题型分配选样名额、审校与增量训练、验证发布，再回到识别。">
         </a>
-        <figcaption><strong>图 2　数据闭环。</strong> 系统把原图、预测快照、模型版本和纠错建议一起送入 Label Studio。审校人员补齐遗漏的 bbox、删除重复 bbox 并核对文字。确认后，系统从同一份标注导出 bbox 坐标和文字标签，分别用于训练两个模型。新版通过验证后才能上线，必要时可回滚。</figcaption>
+        <figcaption><strong>图 1　数据闭环。</strong> 系统把原图、预测快照、模型版本和纠错建议一起送入 Label Studio。审校人员补齐遗漏的 bbox（bounding box）、删除重复 bbox 并核对文字。确认后，系统从同一份标注导出 bbox 坐标和文字标签，分别用于训练两个模型。新版通过验证后才能上线，必要时可回滚。</figcaption>
       </figure>
 
       <div id="demo">
@@ -141,6 +128,19 @@
           <p>每次导出固定图片清单、bbox 和文字。每版模型记录所用数据、父模型、训练配置、两份权重的摘要和检测阈值。回滚时可以恢复同一套配置，也能追查某条修订进入了哪一轮。</p>
         </details>
       </div>
+    </div>
+  </section>
+
+  <section id="pipeline">
+    <div class="wide">
+      <h2>识别流程与模型架构</h2>
+      <p class="lead">YOLO26n 在整页中定位算式，PP-OCRv5 Server 逐题转写。</p>
+      <figure>
+        <a class="enlarge" href="media/architecture.png">
+          <img loading="lazy" src="media/architecture.png" width="1672" height="941" alt="两阶段推理架构。上方为整页检测，下方为单题转写，橙色箭头追踪同一道算式。">
+        </a>
+        <figcaption><strong>图 2　从整页到单题。</strong> 检测器融合不同尺度的特征，用 bbox标出每道题的位置。系统沿橙色 bbox 裁出单题，缩放并补边至 48 × 320 像素。识别器用 PP-HGNetV2-B4 提取特征，经 SVTR 编码、CTC 解码，再将文字和置信度关联到原来的 bbox。图中 94.3% 对应 <span class="math">320+4x=560</span> 这一题。</figcaption>
+      </figure>
     </div>
   </section>
 
