@@ -183,6 +183,11 @@ def main():
     if os.path.isfile(os.path.join(demo, 'index.html')):
         shutil.copytree(demo, 'docs/computer-graphics/final')
 
+    # 答辩演示独立于模型和标注服务，只复制网页及其公开展示素材。
+    worksheet_demo = 'major-courses/ai-practicum/lab/final/demo'
+    if os.path.isfile(os.path.join(worksheet_demo, 'index.html')):
+        shutil.copytree(worksheet_demo, 'docs/ai-practicum/lab/final')
+
     # 收集 nav 结构
     nav_items = []
     nav_items.append({'首页': 'index.md'})
