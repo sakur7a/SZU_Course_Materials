@@ -50,7 +50,7 @@
     <div class="narrow">
       <h2>摘要</h2>
       <p>手写的 <span class="math">D=2k+b</span> 被读成了 <span class="math">0=2k+b</span>，模型却给出了 <strong>94.0%</strong> 的识别置信度。只复查低置信度结果，就会漏掉这道题。我们把整页识别、用户纠错、人工审校和增量训练接在一起，让每次修订都能追溯到原始笔迹和当时的模型。</p>
-      <p>每轮只能多标注 6 页时，我们用上一版模型的错误分布决定各类作业的名额，再从同类中随机抽页。在数字页和含字母页各半的独立测试集上，第三轮整页 F1 比同池随机高 <strong>5.22 个百分点</strong>。按候选池原有的 4∶1 比例重新计分，两组几乎持平。</p>
+      <p>每轮只能多标注 6 页时，我们用上一版模型的错误分布决定各类作业的名额，再从同类中随机抽页。在数字页和含字母页各半的独立测试集上，第三轮整页 F1 比同池随机高 <strong>5.22 个百分点</strong>。</p>
       <dl class="questions">
         <div><dt>工程问题</dt><dd>怎样让用户这一次纠错，成为下一次模型训练可以使用的数据？</dd></div>
         <div><dt>科研问题</dt><dd>假设每天收到了大量作业，但人工标注资源有限，我们应该优先标注哪些作业，才能让模型提升得更多？</dd></div>
@@ -347,7 +347,7 @@
         <thead><tr><th scope="col">方案</th><th scope="col">mAP@0.5</th><th scope="col">文字准确率</th><th scope="col">整页 F1</th><th scope="col">P95</th><th scope="col">判定</th></tr></thead>
         <tbody id="acceptance-rows"></tbody>
       </table>
-      <p class="note">除当前版本外，各方案都按检测分数过滤交并比不小于 0.80 的重复 bbox。“仅去重”只作对照。<a href="demo.html#gate">查看全部验收任务 ↗</a></p>
+      <p class="note">除当前版本外，各方案都按检测分数过滤交并比不小于 0.80 的重复 bbox。<a href="demo.html#gate">查看全部验收任务 ↗</a></p>
       <p class="takeaway">双模型更新后，整页 F1 提高了，但文字准确率降到 60.95%。最终沿用原检测器，加入去重并更新识别器，验证 F1 从 <strong>54.43% 提高到 58.50%</strong>。</p>
       <p class="note"><strong>回滚机制。</strong> 上线后若发现问题，系统可以重新加载上一个版本的检测器、识别器和阈值。健康检查通过后，两个模型一起切换。训练期间如果有人手动回滚，系统会取消本次自动发布。</p>
       <div class="more"><a href="demo.html#compare">查看同页四版预测 ↗</a><a href="https://github.com/sakur7a/SZU_Course_Materials/tree/main/major-courses/ai-practicum/lab/final/results">下载实验记录 ↗</a></div>
